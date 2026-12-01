@@ -875,38 +875,50 @@ p {
 .intro {
   position: fixed;
   z-index: 20;
-  inset: 0;
-  overflow: clip;
-  background: var(--color-ink);
-}
-.intro-stage {
-  position: absolute;
-  inset: 0;
+  inset: 0 auto auto 0;
+  width: 100vw;
+  height: 100dvh;
   display: grid;
   place-items: center;
-  padding: var(--gutter);
-  font: 800 clamp(2.4rem, 11vw, 10rem)/1 var(--font-mono);
-  letter-spacing: -0.095em;
-  text-align: center;
-}
-.intro-stage span {
-  display: block;
-}
-.intro-brand {
-  background: var(--color-ink);
-  color: var(--color-lemon);
-}
-.intro-hello {
-  background: var(--color-lavender);
+  overflow: clip;
   color: var(--color-ink);
+  background: var(--color-lavender);
+  --intro-aperture: 0%;
 }
-.intro-skip {
-  position: absolute;
-  right: var(--gutter);
-  bottom: 1.25rem;
+.intro[data-intro-reveal] {
+  mask-image: radial-gradient(
+    circle farthest-corner at center,
+    transparent var(--intro-aperture),
+    var(--color-black) calc(var(--intro-aperture) + 1px)
+  );
+}
+.intro-art {
+  display: grid;
+  width: min(87vw, 45rem, 190vh);
+}
+.intro-greeting,
+.intro-ink {
+  grid-area: 1 / 1;
+}
+.intro-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.intro-greeting {
+  display: none;
+}
+.intro-ink path {
+  visibility: hidden;
 }
 .intro-lock {
   overflow: hidden;
+}
+.intro-lock body {
+  padding-inline-end: var(--intro-scrollbar, 0px);
+}
+.intro-lock .site-header {
+  inset-inline-end: var(--intro-scrollbar, 0px);
 }
 
 @view-transition {

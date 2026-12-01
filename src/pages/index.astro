@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import WelcomeIntro from '../components/WelcomeIntro.astro';
 import Section from '../components/Section.astro';
 import Tags from '../components/Tags.astro';
 import ArticleList from '../components/ArticleList.astro';
@@ -11,7 +12,7 @@ import {
   education,
   certifications,
 } from '../data/portfolio';
-import { site, webUrl } from '../data/site';
+import { webUrl } from '../data/site';
 import { published } from '../lib/content';
 const [projects, articles] = await Promise.all([
   published('projects'),
@@ -41,17 +42,7 @@ if (!profile.demo) {
 ---
 
 <BaseLayout kind="home" structured={structured}>
-  <div class="intro" data-intro hidden inert>
-    <div class="intro-stage intro-brand" data-intro-brand>
-      <span>{site.brand}</span>
-    </div>
-    <div class="intro-stage intro-hello" data-intro-hello>
-      <span>{profile.greeting.toUpperCase()}</span>
-    </div>
-    <button class="intro-skip button" type="button" data-skip-intro>
-      Skip intro
-    </button>
-  </div>
+  <WelcomeIntro />
   <section class="hero shell" id="home" aria-labelledby="hero-title">
     <div class="hero-main">
       <svg class="hero-glyph" viewBox="0 0 240 240" aria-hidden="true">
@@ -68,24 +59,20 @@ if (!profile.demo) {
           fill="none"
         />
       </svg>
-      <div class="hero-greeting" data-hero-reveal>
+      <div class="hero-greeting">
         <span class="prompt-mark" aria-hidden="true">
           ›
         </span>
         <span class="eyebrow">{profile.greeting}</span>
       </div>
-      <p class="hero-name" data-hero-reveal>
-        I’m {profile.name}.
-      </p>
+      <p class="hero-name">I’m {profile.name}.</p>
       <h1 id="hero-title">
-        <span data-hero-reveal>
-          {profile.title.split(' ').slice(0, -1).join(' ')}
-        </span>{' '}
-        <span data-hero-reveal>{profile.title.split(' ').at(-1)}</span>
+        <span>{profile.title.split(' ').slice(0, -1).join(' ')}</span>{' '}
+        <span>{profile.title.split(' ').at(-1)}</span>
       </h1>
       <div class="hero-bottom">
-        <p data-hero-reveal>{profile.intro}</p>
-        <div class="actions" data-hero-reveal>
+        <p>{profile.intro}</p>
+        <div class="actions">
           <a class="button button-dark" href="#projects">
             Explore My Work
           </a>

@@ -1,0 +1,49 @@
+---
+import hello from '../assets/intro/hello-en.svg?raw';
+import hallo from '../assets/intro/hallo-de.svg?raw';
+import namaskar from '../assets/intro/namaskar-mr.svg?raw';
+import namaste from '../assets/intro/namaste-hi.svg?raw';
+
+const greetings = [
+  { lang: 'en', artwork: hello },
+  { lang: 'de', artwork: hallo },
+  { lang: 'mr', artwork: namaskar },
+  { lang: 'hi', artwork: namaste },
+];
+---
+
+<div class="intro" data-intro aria-hidden="true" hidden inert>
+  <div class="intro-art">
+    {greetings.map(({ lang, artwork }) => (
+      <div
+        class="intro-greeting"
+        data-intro-greeting={lang}
+        lang={lang}
+        set:html={artwork}
+      />
+    ))}
+    <svg
+      class="intro-ink"
+      viewBox="0 0 760 300"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="12"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path
+        data-intro-bridge
+        d="M 727 158 C 752 137 736 112 669 109 C 419 102 130 246 39 242 C 15 241 12 225 31 214"
+      />
+      <path
+        data-intro-bridge
+        d="M 728 158 C 749 139 729 113 666 108 C 454 90 189 95 106 104 C 87 107 83 116 99 135"
+      />
+      <path
+        data-intro-bridge
+        d="M 736 82 C 751 83 749 107 688 119 C 511 160 277 142 150 132 C 132 131 132 145 143 169"
+      />
+    </svg>
+  </div>
+</div>

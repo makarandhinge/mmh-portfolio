@@ -77,7 +77,7 @@ An article needs `title`, `summary`, `published`, and `tags`. Optional fields ar
 
 Edit `src/styles/tokens.css` to change colors, radii or fonts. The default palette is Lemon Yellow `#FFF21A`, Charcoal Black `#171717`, and Electric Lavender `#A668FF`. Active pills render charcoal text on lavender. The project artwork in `public/images/`, the favicon, the touch icon and the sharing image are separate export assets.
 
-The opening sequence lives in `src/scripts/intro.ts`. It runs once per tab session and has an Escape/Skip action. Direct anchors, reduced motion, denied storage and failed scripts bypass it. The motion script activates scroll reveals, timeline and parallax effects for desktop pointers. Native CSS view transitions run in supporting browsers. Ordinary links, landmarks, history and scroll behavior work across browsers and without JavaScript. GSAP motion is disabled or simplified when appropriate.
+The opening sequence lives in `src/scripts/intro.ts`. It draws four local SVG greetings from `src/assets/intro/`, then opens a circular reveal onto the homepage. The sequence takes three seconds and runs once per tab session. Escape or a Tab press returns keyboard users to the page. Direct anchors, reduced motion, denied storage and failed scripts bypass it. The motion script activates scroll reveals, timeline and parallax effects for desktop pointers. Native CSS view transitions run in supporting browsers. Ordinary links, landmarks, history and scroll behavior work across browsers and without JavaScript. GSAP motion is disabled or simplified when appropriate.
 
 ## Regenerate or replace the résumé PDF
 
