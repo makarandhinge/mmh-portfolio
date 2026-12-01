@@ -1,0 +1,161 @@
+---
+import '../styles/global.css';
+import Navigation from '../components/Navigation.astro';
+import { analyticsId, indexing, site } from '../data/site';
+import mono from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url';
+import inter from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+interface Props {
+  title?: string;
+  description?: string;
+  kind?: 'home' | 'project' | 'article' | 'resume';
+  image?: string;
+  imageAlt?: string;
+  structured?: Record<string, unknown>[];
+  noindex?: boolean;
+}
+const {
+  title,
+  kind,
+  image,
+  imageAlt,
+  structured = [],
+  noindex = false,
+  description = site.description,
+} = Astro.props;
+const pageTitle = title ? title + ' | MMH' : site.title;
+const pathname =
+  Astro.url.pathname === '/404'
+    ? '/404.html'
+    : Astro.url.pathname.replace(/\/$/, '') || '/';
+const canonical = new URL(pathname, Astro.site);
+const socialImage = new URL(image || site.socialImage, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#FFF21A" />
+    <meta
+      name="robots"
+      content={indexing && !noindex ? 'index, follow' : 'noindex, nofollow'}
+    />
+    <link rel="canonical" href={canonical.href} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link
+      rel="preload"
+      href={mono}
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+    <link
+      rel="preload"
+      href={inter}
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+    <meta property="og:site_name" content="MMH" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical.href} />
+    <meta
+      property="og:type"
+      content={kind === 'article' ? 'article' : 'website'}
+    />
+    <meta property="og:image" content={socialImage.href} />
+    <meta
+      property="og:image:alt"
+      content={imageAlt || 'MMH backend developer portfolio'}
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={socialImage.href} />
+    <meta
+      name="twitter:image:alt"
+      content={imageAlt || 'MMH backend developer portfolio'}
+    />
+    {structured.length > 0 && (
+      <script
+        type="application/ld+json"
+        set:html={JSON.stringify({
+          '@context': 'https://schema.org',
+          '@graph': structured,
+        }).replace(/</g, '\\u003c')}
+      />
+    )}
+  </head>
+  <body data-page={kind}>
+    <Navigation />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="site-footer shell">
+      <a class="wordmark" href="/" aria-label={site.brand + ' home'}>
+        {site.brand}
+      </a>
+      <p>© {new Date().getFullYear()} MMH</p>
+      <div class="footer-links">
+        <a href="/privacy">Privacy</a>
+        {analyticsId && (
+          <button type="button" data-open-preferences hidden>
+            Analytics preferences
+          </button>
+        )}
+      </div>
+    </footer>
+    {analyticsId && (
+      <div data-analytics-id={analyticsId} hidden>
+        <aside class="consent-banner" aria-label="Analytics choice" hidden>
+          <p>
+            Allow optional analytics to help measure how this portfolio is used?
+          </p>
+          <div class="actions">
+            <button
+              type="button"
+              class="button button-dark"
+              data-consent="granted"
+            >
+              Allow analytics
+            </button>
+            <button type="button" class="button" data-consent="denied">
+              Decline
+            </button>
+          </div>
+        </aside>
+        <dialog class="consent-dialog" aria-labelledby="consent-title">
+          <h2 id="consent-title">Analytics preferences</h2>
+          <p>
+            Google Analytics is optional. You can change this choice at any
+            time.
+          </p>
+          <p data-consent-status></p>
+          <div class="actions">
+            <button
+              type="button"
+              class="button button-dark"
+              data-consent="granted"
+            >
+              Allow analytics
+            </button>
+            <button type="button" class="button" data-consent="denied">
+              Decline analytics
+            </button>
+            <form method="dialog">
+              <button class="button">Close</button>
+            </form>
+          </div>
+        </dialog>
+      </div>
+    )}
+    <script>
+      import '../scripts/site';
+    </script>
+  </body>
+</html>

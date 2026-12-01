@@ -1,0 +1,281 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Section from '../components/Section.astro';
+import Tags from '../components/Tags.astro';
+import ArticleList from '../components/ArticleList.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import {
+  profile,
+  skills,
+  experience,
+  education,
+  certifications,
+} from '../data/portfolio';
+import { site, webUrl } from '../data/site';
+import { published } from '../lib/content';
+const [projects, articles] = await Promise.all([
+  published('projects'),
+  published('blog'),
+]);
+const featured = projects.filter(({ data }) => data.featured).slice(0, 4);
+const structured: Record<string, unknown>[] = [
+  { '@type': 'WebSite', name: 'MMH', url: Astro.site?.href },
+];
+if (!profile.demo) {
+  const person = new URL('/#person', Astro.site).href;
+  structured.push(
+    {
+      '@type': 'ProfilePage',
+      url: Astro.site?.href,
+      mainEntity: { '@id': person },
+    },
+    {
+      '@type': 'Person',
+      '@id': person,
+      name: profile.name,
+      jobTitle: profile.title.replace(/\.$/, ''),
+      sameAs: profile.socials.flatMap(({ url }) => webUrl(url) || []),
+    },
+  );
+}
+---
+
+<BaseLayout kind="home" structured={structured}>
+  <div class="intro" data-intro hidden inert>
+    <div class="intro-stage intro-brand" data-intro-brand>
+      <span>{site.brand}</span>
+    </div>
+    <div class="intro-stage intro-hello" data-intro-hello>
+      <span>{profile.greeting.toUpperCase()}</span>
+    </div>
+    <button class="intro-skip button" type="button" data-skip-intro>
+      Skip intro
+    </button>
+  </div>
+  <section class="hero shell" id="home" aria-labelledby="hero-title">
+    <div class="hero-main">
+      <svg class="hero-glyph" viewBox="0 0 240 240" aria-hidden="true">
+        <path
+          class="glyph-grid"
+          d="M0 40h240M0 80h240M0 120h240M0 160h240M0 200h240M40 0v240M80 0v240M120 0v240M160 0v240M200 0v240"
+          fill="none"
+        />
+        <path class="glyph-mark" d="M146 40h38L94 200H56Z" stroke-width="2" />
+        <path
+          d="M34 74v-18h18m136 128h18v-18"
+          stroke="currentColor"
+          stroke-width="2"
+          fill="none"
+        />
+      </svg>
+      <div class="hero-greeting" data-hero-reveal>
+        <span class="prompt-mark" aria-hidden="true">
+          ›
+        </span>
+        <span class="eyebrow">{profile.greeting}</span>
+      </div>
+      <p class="hero-name" data-hero-reveal>
+        I’m {profile.name}.
+      </p>
+      <h1 id="hero-title">
+        <span data-hero-reveal>
+          {profile.title.split(' ').slice(0, -1).join(' ')}
+        </span>{' '}
+        <span data-hero-reveal>{profile.title.split(' ').at(-1)}</span>
+      </h1>
+      <div class="hero-bottom">
+        <p data-hero-reveal>{profile.intro}</p>
+        <div class="actions" data-hero-reveal>
+          <a class="button button-dark" href="#projects">
+            Explore My Work
+          </a>
+          <a class="button" href="/resume">
+            View Resume
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="hero-foot">
+      <a class="scroll-link eyebrow" href="#about">
+        <span aria-hidden="true">↓</span> Scroll to explore
+      </a>
+      {profile.demo && <p class="eyebrow specimen">Demonstration portfolio</p>}
+    </div>
+  </section>
+  <Section id="about" number="01" title="About Me">
+    <div class="about-grid" data-reveal>
+      <div class="about-copy">
+        {profile.about.map((paragraph) => (
+          <p>{paragraph}</p>
+        ))}
+      </div>
+      <div class="focus-box">
+        <h3 class="eyebrow">Engineering interests</h3>
+        <ul>
+          {profile.focus.map((area) => (
+            <li>{area}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </Section>
+  <Section id="skills" number="02" title="Technical Skills">
+    <div class="skills-grid">
+      {skills.map(({ category, technologies }) => (
+        <div class="skill-group" data-reveal>
+          <h3>{category}</h3>
+          <Tags items={technologies} />
+        </div>
+      ))}
+    </div>
+  </Section>
+  <Section id="experience" number="03" title="Work Experience">
+    {profile.demo && (
+      <p class="eyebrow demo-label">Sample employment entries</p>
+    )}
+    <ol class="timeline">
+      {experience.map((job) => (
+        <li data-reveal>
+          <p class="eyebrow">
+            {job.start} – {job.end || 'Present'}
+            {job.location && ' / ' + job.location}
+          </p>
+          <h3>{job.role}</h3>
+          <p class="company">{job.company}</p>
+          <ul class="detail-list">
+            {[...job.responsibilities, ...job.achievements].map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+          <Tags items={job.technologies} />
+        </li>
+      ))}
+    </ol>
+  </Section>
+  <Section id="projects" number="04" title="Projects" class="full-section">
+    <div class="project-grid">
+      {featured.map((entry) => (
+        <ProjectCard entry={entry} />
+      ))}
+    </div>
+    <a class="button section-action" href="/projects">
+      View All Projects
+    </a>
+  </Section>
+  <Section id="blog" number="05" title="Technical Blogs" class="full-section">
+    <ArticleList entries={articles.slice(0, 3)} />
+    <a class="button section-action" href="/blog">
+      View All Articles
+    </a>
+  </Section>
+  <Section id="education" number="06" title="Education">
+    {profile.demo && <p class="eyebrow demo-label">Sample education</p>}
+    {education.map((item) => (
+      <article class="record" data-reveal>
+        <p class="eyebrow">
+          {item.start} – {item.end}
+        </p>
+        <h3>
+          {item.qualification} · {item.field}
+        </h3>
+        <p>{item.institution}</p>
+        {item.description && <p>{item.description}</p>}
+        {item.achievements?.length && (
+          <ul class="detail-list">
+            {item.achievements.map((achievement) => (
+              <li>{achievement}</li>
+            ))}
+          </ul>
+        )}
+      </article>
+    ))}
+  </Section>
+  <Section id="certifications" number="07" title="Certifications">
+    {profile.demo && (
+      <p class="eyebrow demo-label">Demonstration credentials</p>
+    )}
+    <div class="credentials-grid">
+      {certifications.map((item) => (
+        <article class="record" data-reveal>
+          {item.badge && (
+            <img
+              src={item.badge}
+              alt=""
+              width="64"
+              height="64"
+              loading="lazy"
+            />
+          )}
+          <h3>{item.name}</h3>
+          <p>{item.issuer}</p>
+          <p class="eyebrow">
+            {item.issued}
+            {item.expires && ' – ' + item.expires}
+          </p>
+          {item.credentialId && <p>Credential ID {item.credentialId}</p>}
+          {webUrl(item.verification) && (
+            <a href={webUrl(item.verification)} data-external="credential">
+              Verify credential
+            </a>
+          )}
+        </article>
+      ))}
+    </div>
+  </Section>
+  <Section id="resume" number="08" title="Resume">
+    <p>Read the full résumé online or download a printable PDF.</p>
+    <div class="actions section-action">
+      <a class="button button-dark" href="/resume">
+        View Resume
+      </a>
+      <a
+        class="button"
+        href="/resume.pdf"
+        download
+        data-event="resume_download"
+      >
+        Download PDF
+      </a>
+    </div>
+  </Section>
+  <Section
+    id="contact"
+    number="09"
+    title="Let’s Connect."
+    class="full-section contact"
+  >
+    <p>{profile.contactNote}</p>
+    <div class="contact-links">
+      <a
+        class="email-link"
+        href={'mailto:' + profile.email}
+        data-event="contact_email"
+      >
+        {profile.email}
+      </a>
+      <button
+        type="button"
+        class="button"
+        data-copy-email={profile.email}
+        data-event="email_copy"
+        hidden
+      >
+        Copy email
+      </button>
+    </div>
+    <p class="copy-status" data-email-status role="status"></p>
+    <div class="actions">
+      {profile.socials.map(
+        ({ label, url }) =>
+          webUrl(url) && (
+            <a class="button" href={webUrl(url)} data-external="contact_social">
+              {label}
+            </a>
+          ),
+      )}
+    </div>
+  </Section>
+  <script>
+    import '../scripts/home';
+  </script>
+</BaseLayout>

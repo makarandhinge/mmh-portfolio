@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Page Not Found"
+  description="The requested page could not be found."
+  noindex
+>
+  <section class="page shell" aria-labelledby="error-title">
+    <header class="page-header">
+      <p class="eyebrow">404</p>
+      <h1 id="error-title">Page not found.</h1>
+      <p class="lede">
+        This address may have moved or been entered incorrectly.
+      </p>
+    </header>
+    <a class="button button-dark" href="/">
+      Back to Home
+    </a>
+  </section>
+</BaseLayout>

@@ -1,0 +1,30 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatDate, readingTime } from '../lib/content';
+import Tags from './Tags.astro';
+interface Props {
+  entries: CollectionEntry<'blog'>[];
+}
+const { entries } = Astro.props;
+---
+
+<ul class="article-list">
+  {entries.map(({ id, data, body }) => (
+    <li data-reveal>
+      <div class="eyebrow article-date">
+        <time datetime={data.published.toISOString()}>
+          {formatDate(data.published)}
+        </time>
+        <span>{readingTime(body)} min read</span>
+      </div>
+      <div>
+        <p class="eyebrow">{data.demo && 'Demonstration article'}</p>
+        <h3>
+          <a href={'/blog/' + id}>{data.title}</a>
+        </h3>
+        <p>{data.summary}</p>
+        <Tags items={data.tags} />
+      </div>
+    </li>
+  ))}
+</ul>

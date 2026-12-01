@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 44">
+  <title>MMH</title>
+  <path fill="#fff21a" d="M0 0h150v44H0z"/>
+  <g fill="none" stroke="#171717" stroke-width="3.3" stroke-linecap="square" stroke-linejoin="round">
+    <path d="m23 15-9 7 9 7m11 2V13l6 11 6-11v18m10 0V13l6 11 6-11v18m10-18v18m12-18v18M78 22h12m14 9 8-18m12 2 9 7-9 7"/>
+  </g>
+</svg>

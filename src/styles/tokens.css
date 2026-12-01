@@ -1,0 +1,33 @@
+@theme {
+  --color-lemon: #fff21a;
+  --color-ink: #171717;
+  --color-lavender: #a668ff;
+  --color-line: #776f12;
+  --color-line-light: #746e39;
+  --color-code-paper: #f2f0e8;
+  --color-white: #fff;
+  --color-black: #000;
+  --font-mono: 'JetBrains Mono Variable', monospace;
+  --font-body: 'Inter Variable', system-ui, sans-serif;
+  --radius-pill: 999px;
+  --radius-card: 0.75rem;
+}
+:root {
+  --gutter: clamp(1.1rem, 5vw, 5rem);
+}
+@font-face {
+  font-family: 'JetBrains Mono Variable';
+  src: url('@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2')
+    format('woff2');
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter Variable';
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2')
+    format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}

@@ -1,0 +1,50 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Tags from './Tags.astro';
+interface Props {
+  entry: CollectionEntry<'projects'>;
+}
+const { id, data } = Astro.props.entry;
+---
+
+<article class="project-card" data-reveal>
+  {data.cover && (
+    <div class="project-art">
+      <img
+        src={data.cover.src}
+        alt={data.cover.alt}
+        width="720"
+        height="360"
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+  )}
+  <div class="project-copy">
+    <p class="eyebrow">
+      {data.demo ? 'Demonstration / ' : ''}
+      {data.status}
+    </p>
+    <h3>
+      <a class="project-title" href={'/projects/' + id}>
+        {data.title}
+      </a>
+    </h3>
+    <p>{data.summary}</p>
+    <Tags items={data.technologies} />
+    {(data.repository || data.demoUrl) && (
+      <div class="actions">
+        {data.repository && (
+          <a href={data.repository} data-external="project_repository">
+            Repository
+          </a>
+        )}
+        {data.demoUrl && (
+          <a href={data.demoUrl} data-external="project_demo">
+            Live demo
+          </a>
+        )}
+      </div>
+    )}
+  </div>
+</article>

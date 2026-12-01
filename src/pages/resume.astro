@@ -1,0 +1,151 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {
+  profile,
+  skills,
+  experience,
+  education,
+  certifications,
+} from '../data/portfolio';
+import { webUrl } from '../data/site';
+import { published } from '../lib/content';
+const projects = (await published('projects'))
+  .filter(({ data }) => data.featured)
+  .slice(0, 3);
+---
+
+<BaseLayout
+  title="Resume"
+  description="Professional summary, skills, experience, education, certifications, and selected backend projects."
+  kind="resume"
+>
+  <article class="page shell resume-body">
+    <header class="page-header">
+      {profile.demo && <p class="eyebrow">Placeholder résumé</p>}
+      <h1>{profile.name}</h1>
+      <p class="lede">{profile.title}</p>
+      <address class="not-italic">
+        <a href={'mailto:' + profile.email} data-event="contact_email">
+          {profile.email}
+        </a>
+        {profile.socials.map(
+          ({ label, url }) =>
+            webUrl(url) && (
+              <>
+                {' '}
+                ·{' '}
+                <a href={webUrl(url)} data-external="contact_social">
+                  {label}
+                </a>
+              </>
+            ),
+        )}
+      </address>
+      <div class="actions section-action no-print">
+        <a
+          class="button button-dark"
+          href="/resume.pdf"
+          download
+          data-event="resume_download"
+        >
+          Download PDF
+        </a>
+        <button class="button" type="button" data-print hidden>
+          Print Resume
+        </button>
+      </div>
+    </header>
+    <section>
+      <h2>Professional Summary</h2>
+      <p>{profile.intro}</p>
+      <p>{profile.about[0]}</p>
+    </section>
+    <section>
+      <h2>Technical Skills</h2>
+      <dl>
+        {skills.map(({ category, technologies }) => (
+          <div>
+            <dt>{category} · </dt>
+            <dd>{technologies.join(', ')}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+    <section>
+      <h2>Work Experience</h2>
+      {experience.map((job) => (
+        <article class="record">
+          <h3>
+            {job.role} · {job.company}
+          </h3>
+          <p>
+            {job.start} – {job.end || 'Present'}
+            {job.location && ' / ' + job.location}
+          </p>
+          <ul class="detail-list">
+            {[...job.responsibilities, ...job.achievements].map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+          <p>{job.technologies.join(', ')}</p>
+        </article>
+      ))}
+    </section>
+    <section>
+      <h2>Education</h2>
+      {education.map((item) => (
+        <article class="record">
+          <h3>
+            {item.qualification} · {item.field}
+          </h3>
+          <p>
+            {item.institution} / {item.start} – {item.end}
+          </p>
+          {item.description && <p>{item.description}</p>}
+          {item.achievements?.length && (
+            <ul class="detail-list">
+              {item.achievements.map((achievement) => (
+                <li>{achievement}</li>
+              ))}
+            </ul>
+          )}
+        </article>
+      ))}
+    </section>
+    <section class="resume-paired">
+      <h2>Certifications</h2>
+      {certifications.map((item) => (
+        <article class="record">
+          <h3>{item.name}</h3>
+          <p>
+            {item.issuer} / {item.issued}
+            {item.expires && ' – ' + item.expires}
+          </p>
+          {item.credentialId && <p>Credential ID {item.credentialId}</p>}
+          {webUrl(item.verification) && (
+            <a href={webUrl(item.verification)} data-external="credential">
+              Verify credential
+            </a>
+          )}
+        </article>
+      ))}
+    </section>
+    {projects.length > 0 && (
+      <section class="resume-paired">
+        <h2>Selected Projects</h2>
+        {projects.map(({ id, data }) => (
+          <article class="record">
+            <h3>
+              <a href={'/projects/' + id}>{data.title}</a>
+            </h3>
+            <p>
+              {data.demo && 'Demonstration project. '}
+              {data.summary}
+            </p>
+            <p>{data.technologies.join(', ')}</p>
+          </article>
+        ))}
+      </section>
+    )}
+  </article>
+</BaseLayout>

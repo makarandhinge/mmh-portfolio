@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ArticleList from '../../components/ArticleList.astro';
+import { published } from '../../lib/content';
+const articles = await published('blog');
+const description =
+  'Technical notes on backend design, testing, and the trade-offs that shape production systems.';
+---
+
+<BaseLayout title="Technical Blog" description={description}>
+  <section class="page shell" aria-labelledby="listing-title">
+    <Breadcrumbs current="Blog" />
+    <header class="page-header">
+      <h1 id="listing-title">Technical Blog.</h1>
+      <p class="lede">{description}</p>
+    </header>
+    <ArticleList entries={articles} />
+  </section>
+</BaseLayout>

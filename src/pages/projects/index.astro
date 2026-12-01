@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { published } from '../../lib/content';
+const projects = await published('projects');
+const description =
+  'Backend engineering case studies on service boundaries, reliable event processing, and data integrity.';
+---
+
+<BaseLayout title="Projects" description={description}>
+  <section class="page shell" aria-labelledby="listing-title">
+    <Breadcrumbs current="Projects" />
+    <header class="page-header">
+      <h1 id="listing-title">Projects.</h1>
+      <p class="lede">{description}</p>
+    </header>
+    <div class="project-grid">
+      {projects.map((entry) => (
+        <ProjectCard entry={entry} />
+      ))}
+    </div>
+  </section>
+</BaseLayout>

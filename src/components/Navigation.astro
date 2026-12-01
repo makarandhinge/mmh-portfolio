@@ -1,0 +1,78 @@
+---
+import { navigation, site } from '../data/site';
+const current = Astro.url.pathname.replace(/\/$/, '') || '/';
+const home = current === '/';
+---
+
+<header class="site-header">
+  <a class="skip" href="#main">
+    Skip to content
+  </a>
+  <nav class="nav-pill" aria-label="Main navigation" data-navigation>
+    <a class="nav-logo" href="/" aria-label={site.brand + ' home'}>
+      {site.brand}
+    </a>
+    <details class="nav-mobile" data-mobile>
+      <summary aria-controls="mobile-links">
+        Menu <span aria-hidden="true"></span>
+      </summary>
+      <ul id="mobile-links">
+        {navigation.map(({ label, section }) => {
+          const active = home
+            ? section === 'home'
+            : current.split('/')[1] === section;
+          return (
+            <li>
+              <a
+                data-section={section}
+                aria-current={active ? (home ? 'location' : 'page') : undefined}
+                href={
+                  section === 'home' ? '/' : (home ? '' : '/') + '#' + section
+                }
+              >
+                {label}
+              </a>
+            </li>
+          );
+        })}
+        <li>
+          <a
+            data-resume-nav
+            aria-current={current === '/resume' ? 'page' : undefined}
+            href="/resume"
+          >
+            Resume
+          </a>
+        </li>
+      </ul>
+    </details>
+    <ul class="nav-desktop">
+      {navigation.map(({ label, section }) => {
+        const active = home
+          ? section === 'home'
+          : current.split('/')[1] === section;
+        return (
+          <li>
+            <a
+              data-section={section}
+              aria-current={active ? (home ? 'location' : 'page') : undefined}
+              href={
+                section === 'home' ? '/' : (home ? '' : '/') + '#' + section
+              }
+            >
+              {label}
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+    <a
+      data-resume-nav
+      class="nav-resume"
+      aria-current={current === '/resume' ? 'page' : undefined}
+      href="/resume"
+    >
+      Résumé
+    </a>
+  </nav>
+</header>

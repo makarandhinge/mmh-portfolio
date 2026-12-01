@@ -1,0 +1,155 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Tags from '../components/Tags.astro';
+import { formatDate, published, readingTime, related } from '../lib/content';
+type Entry = CollectionEntry<'projects'> | CollectionEntry<'blog'>;
+interface Props {
+  entry: Entry;
+}
+const { entry } = Astro.props;
+const article = entry.collection === 'blog' ? entry : undefined;
+const project = entry.collection === 'projects' ? entry : undefined;
+const { data } = entry;
+const { Content, headings } = await render(entry);
+const toc = headings.filter(({ depth }) => depth === 2 || depth === 3);
+const showToc = toc.filter(({ depth }) => depth === 2).length >= 3;
+const folder = '/' + entry.collection;
+const group = article ? 'Blog' : 'Projects';
+const topics = project?.data.technologies ?? article?.data.tags ?? [];
+const date = data.published.toISOString();
+const suggestions = article
+  ? related(await published('blog'), article, ({ data }) => data.tags)
+  : project
+    ? related(
+        await published('projects'),
+        project,
+        ({ data }) => data.technologies,
+      )
+    : [];
+const absolute = (path: string) => new URL(path, Astro.site).href;
+const url = absolute(folder + '/' + entry.id);
+const structured: Record<string, unknown>[] = [
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      ['Home', '/'],
+      [group, folder],
+      [data.title, folder + '/' + entry.id],
+    ].map(([name, path], index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name,
+      item: absolute(path ?? '/'),
+    })),
+  },
+  {
+    '@type': article ? 'BlogPosting' : 'CreativeWork',
+    headline: data.title,
+    description: data.summary,
+    url,
+    datePublished: date,
+    dateModified: article?.data.updated?.toISOString(),
+    keywords: topics,
+    image: project?.data.cover && absolute(project.data.cover.src),
+    inLanguage: 'en',
+  },
+];
+---
+
+<BaseLayout
+  title={data.seo?.title ?? data.title}
+  description={data.seo?.description ?? data.summary}
+  kind={article ? 'article' : 'project'}
+  structured={structured}
+  noindex={data.demo}
+>
+  <article class="page shell">
+    <Breadcrumbs parent={{ label: group, href: folder }} current={data.title} />
+    <header class="page-header detail-header">
+      <p class="eyebrow">
+        {data.demo &&
+          (article ? 'Demonstration article / ' : 'Demonstration project / ')}
+        {project && project.data.status + ' / '}
+        <time datetime={date}>{formatDate(data.published)}</time>
+        {article && ' / ' + readingTime(article.body) + ' min read'}
+      </p>
+      <h1>{data.title}</h1>
+      <p class="lede">{data.summary}</p>
+      {article?.data.updated && (
+        <p>
+          Updated{' '}
+          <time datetime={article.data.updated.toISOString()}>
+            {formatDate(article.data.updated)}
+          </time>
+        </p>
+      )}
+      <Tags items={topics} />
+      {project && (project.data.repository || project.data.demoUrl) && (
+        <div class="actions">
+          {project.data.repository && (
+            <a
+              class="button"
+              href={project.data.repository}
+              data-external="project_repository"
+            >
+              Repository
+            </a>
+          )}
+          {project.data.demoUrl && (
+            <a
+              class="button"
+              href={project.data.demoUrl}
+              data-external="project_demo"
+            >
+              Live demo
+            </a>
+          )}
+        </div>
+      )}
+    </header>
+    {project?.data.cover && (
+      <img
+        class="detail-cover"
+        src={project.data.cover.src}
+        alt={project.data.cover.alt}
+        width="720"
+        height="360"
+        decoding="async"
+      />
+    )}
+    <div class="reading-layout">
+      {showToc && (
+        <nav class="toc" aria-labelledby="toc-heading">
+          <h2 id="toc-heading">On this page</h2>
+          <ol>
+            {toc.map(({ slug, text, depth }) => (
+              <li class:list={[depth === 3 && 'nested']}>
+                <a href={'#' + slug}>{text}</a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
+      <div class="prose" data-prose>
+        <Content />
+      </div>
+    </div>
+    {suggestions.length > 0 && (
+      <aside class="related" aria-labelledby="related-title">
+        <h2 id="related-title">Related {article ? 'articles' : 'projects'}</h2>
+        <ul>
+          {suggestions.map(({ id, data }) => (
+            <li>
+              <a href={folder + '/' + id}>{data.title}</a>
+            </li>
+          ))}
+        </ul>
+      </aside>
+    )}
+    <a class="back-link section-action" href={folder}>
+      Back to {article ? 'blog' : 'projects'}
+    </a>
+  </article>
+</BaseLayout>

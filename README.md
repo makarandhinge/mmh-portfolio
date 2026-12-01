@@ -1,0 +1,153 @@
+# MMH Portfolio
+
+A lemon-yellow, typography-led portfolio for a backend developer. Astro builds the homepage, project case studies, technical articles and résumé to static files. The initial name, email, work history, qualifications, projects and articles are labeled demonstration content.
+
+## Stack and structure
+
+Astro and strict TypeScript render the site. Astro Content Collections validate Markdown and MDX, and Shiki highlights code at build time. Tailwind CSS v4 provides the design tokens and layout utilities. GSAP and ScrollTrigger run on the homepage only when motion is appropriate. Optional GA4 loads after consent. Playwright, axe, Lighthouse, ESLint and Prettier cover validation.
+
+```text
+src/
+  components/            Navigation, content cards, article lists and section primitives
+  content/               Markdown and MDX project case studies and technical articles
+  content.config.ts      Collection loaders and validation schemas
+  data/                  Profile, résumé, navigation and site settings
+  layouts/               Shared HTML and metadata, project and article layouts
+  lib/                   Published content, related entries, dates and reading time
+  pages/                 Static page routes, sitemap.xml and robots.txt
+  scripts/               Navigation, clipboard, motion and consent behavior
+  styles/                Tailwind entry point, color and type tokens, print CSS
+public/                  Favicon, Apple icon, illustrations, social artwork, licenses and PDF
+scripts/                 Local static server, analytics fixture, builds for PDF, artwork and audits
+tests/e2e/               Cross-browser functional, accessibility and responsive tests
+.github/workflows/       CI validation
+vercel.json              Static output and security headers
+```
+
+## Get started
+
+Use Node.js 24 LTS and npm. Set up dependencies and start development.
+
+```sh
+npm ci
+cp .env.example .env
+npm run dev
+```
+
+Open the local URL printed by Astro. Vercel’s configuration is represented during browser tests by a small local static file server. Astro’s own preview command serves the generated files for routine inspection.
+
+| Command                   | Purpose                                                                     |
+| ------------------------- | --------------------------------------------------------------------------- |
+| `npm run dev`             | Start Astro with live reload.                                               |
+| `npm run check`           | Check Astro and TypeScript, including Playwright.                           |
+| `npm run lint`            | Run ESLint.                                                                 |
+| `npm run format`          | Format project sources.                                                     |
+| `npm run format:check`    | Check Prettier formatting.                                                  |
+| `npm run build`           | Generate the static site in `dist/`.                                        |
+| `npm run preview`         | Preview the generated site.                                                 |
+| `npm run test:e2e`        | Run Playwright and axe against the built site plus an isolated GA4 fixture. |
+| `npm run resume:generate` | Print the built HTML résumé to `public/resume.pdf` with Chromium.           |
+| `npm run assets:generate` | Regenerate the Apple touch icon and default sharing image.                  |
+| `npm run audit`           | Run local mobile and desktop Lighthouse scenarios against `dist/`.          |
+
+In restricted environments, set `ASTRO_TELEMETRY_DISABLED=1` when running Astro if its preference directory is unavailable. Browser checks also require browser launch and loopback access.
+
+## Routes
+
+- `/` has About, Skills, Experience, Projects, Blog, Education, Certifications, Resume and Contact in a single page.
+- `/projects` and `/projects/[slug]` list and render published project case studies.
+- `/blog` and `/blog/[slug]` list and render published articles.
+- `/resume` has accessible HTML, print controls and a link to `/resume.pdf`.
+- `/privacy` explains browser storage, analytics and consent.
+- `/404.html` is the custom error page served for missing static paths.
+- `/robots.txt` and `/sitemap.xml` are prerendered at build time.
+
+## Replace the demonstration content
+
+1. Edit `src/data/portfolio.ts`. Replace the name, summary, interests and address, and insert public HTTPS profile links for GitHub and LinkedIn. Missing or malformed social URLs are hidden. Update the typed skills, experience, education and certification entries. Order experience newest first. Remove optional fields you do not use and store certification badges under `public/images/`.
+2. Edit the default description, title, navigation or sharing image in `src/data/site.ts` as needed. Use a custom social image or edit the asset generator and rerun it. Fonts use the subset files from Fontsource and ship with their SIL Open Font Licenses in `public/fonts/`. When adding content in another alphabet, add the corresponding font subset or allow the system fallback to render it.
+3. Add or replace entries in `src/content/projects/` and `src/content/blog/`. Use a lowercase kebab-case filename for a stable slug. Keep files directly inside the relevant collection folder. Both collections support Markdown and MDX, and their schema in `src/content.config.ts` validates frontmatter.
+4. Change `demo` to `false` in the profile and each entry you have replaced with verified material. Remove any remaining demonstrations you do not intend to publish. That switch also enables accurate Person and ProfilePage structured data from your profile. Rebuild and regenerate the résumé after editing your data.
+
+A project needs `title`, `summary`, `published`, `status`, and `technologies`. Set `featured: true` for homepage and résumé selection. Optional fields are `cover` with a local `src` and descriptive `alt`, `repository`, `demoUrl`, and `seo` with `title` or `description`. In the body, use level-two headings for the problem, design, implementation, outcomes and lessons. Public links are rendered when configured. Use diagrams with descriptive alternative text.
+
+An article needs `title`, `summary`, `published`, and `tags`. Optional fields are `updated` and `seo`. Use ISO dates and start body headings at level two. Three level-two headings enable a contents list. Fence code with its language and provide descriptive alternatives for images. Related entries are ranked by shared topics. Set `draft: true` in either collection to exclude the entry from every public route, listing, related group, and sitemap.
+
+## Branding and animation
+
+Edit `src/styles/tokens.css` to change colors, radii or fonts. The default palette is Lemon Yellow `#FFF21A`, Charcoal Black `#171717`, and Electric Lavender `#A668FF`. Active pills render charcoal text on lavender. The project artwork in `public/images/`, the favicon, the touch icon and the sharing image are separate export assets.
+
+The opening sequence lives in `src/scripts/intro.ts`. It runs once per tab session and has an Escape/Skip action. Direct anchors, reduced motion, denied storage and failed scripts bypass it. The motion script activates scroll reveals, timeline and parallax effects for desktop pointers. Native CSS view transitions run in supporting browsers. Ordinary links, landmarks, history and scroll behavior work across browsers and without JavaScript. GSAP motion is disabled or simplified when appropriate.
+
+## Regenerate or replace the résumé PDF
+
+```sh
+npx playwright install chromium
+npm run build
+npm run resume:generate
+npm run build
+```
+
+The generator prints `/resume` using tagged, A4-compatible print CSS, waits for local fonts and writes the output to `public/resume.pdf`. Commit the regenerated PDF with content updates. You can also overwrite that file with an accessible PDF of your choice. Keep the filename to preserve existing download links. Print layout is defined in `src/styles/print.css`.
+
+## Domain and indexing
+
+Set `PUBLIC_SITE_URL` to the canonical origin, including `https://`, with no path. It determines canonical and social URLs, structured data and sitemap links. The sample default is `https://example.com`. Leave `PUBLIC_ENABLE_INDEXING=false` until you have replaced the placeholder profile and verified the live domain. When you enable indexing on production, the sitemap includes indexable pages and real published entries. Demonstration detail pages, privacy, 404 and Vercel preview builds retain `noindex`. The disabled sitemap is empty. Crawlers can read the HTML noindex directive. The PDF is served with a separate noindex response header.
+
+## GA4 and privacy
+
+Create a GA4 web data stream for the production origin, then set `PUBLIC_GA_MEASUREMENT_ID=G-…` and `PUBLIC_ENABLE_ANALYTICS=true` in the Vercel Production environment. Development and preview remain disabled by default. For a controlled preview test set `PUBLIC_ENABLE_PREVIEW_ANALYTICS=true` only in that preview environment and use a separate property if appropriate.
+
+In the GA4 stream, turn off Enhanced Measurement events that would independently capture navigation, outbound links, or file downloads. In particular, disable page changes based on browser history. The site sends its own events. Check events in Realtime or DebugView with a test visit after enabling consent. Add `action_category` as an event-scoped custom dimension if you want to report on it.
+
+| Event                 | When it fires                                                                         |
+| --------------------- | ------------------------------------------------------------------------------------- |
+| `page_view`           | Once per document after consent and tag load. Hash changes preserve the current view. |
+| `project_view`        | A project case study on the first tracked view of that document.                      |
+| `article_view`        | A blog article on the first tracked view of that document.                            |
+| `resume_view`         | The HTML résumé on the first tracked view of that document.                           |
+| `resume_download`     | A résumé PDF download link is activated.                                              |
+| `external_link_click` | A configured external link or a prose link to another origin is activated.            |
+| `contact_email`       | A mailto link is activated.                                                           |
+| `contact_social`      | A configured contact profile link is activated.                                       |
+| `email_copy`          | The browser confirms that the email was copied.                                       |
+
+The site sends the static document path, page title and current origin as page metadata. External events add an action category such as `project_repository`, `contact_social`, or `article_reference`. Events omit the clicked address, clipboard content, visitor query strings, fragments and referrer. Keep personal or sensitive values out of published paths and titles and review the GA4 property's retention and data settings before opting in. The Google tag receives a request only after consent. The preferences dialog can withdraw consent and clears accessible GA cookies for the site. Withdrawal syncs across documents on the same origin.
+
+See [Google’s manual page view documentation](https://developers.google.com/analytics/devguides/collection/ga4/views) and [Enhanced Measurement settings](https://support.google.com/analytics/answer/9216061).
+
+## Tests and accessibility
+
+```sh
+npm ci
+npm run check
+npm run lint
+npm run format:check
+npm run build
+npx playwright install chromium firefox webkit
+npm run test:e2e
+npm run audit
+```
+
+Linux CI uses `npx playwright install --with-deps`. If Playwright Firefox reports “Could not find profile folder” on macOS 27, try running the suite with `CFFIXED_USER_HOME` pointing to a fresh temporary directory, or run Firefox on Linux CI. Playwright reports are written under `playwright-report/` and Lighthouse reports under `lighthouse-report/`. The functional tests exercise the shipped demonstration content. Update fixture-specific assertions when replacing those examples. The analytics tests use an isolated static build and a mocked Google script so they send no analytics. The tests cover navigation and fragments, keyboard interactions, media preferences, no JavaScript, nine viewport widths, draft exclusion, reading tools, PDF download, internal links and the browser console. axe runs WCAG AA rule sets across core routes and checks the analytics dialog.
+
+The layout uses labeled landmarks, keyboard focus rings, native menu disclosure and dialog semantics, polite copy feedback, and contrast-checked token pairs. Automated checks cover a subset of WCAG requirements. For real content, review heading structure, link text, alternative text, keyboard flow and screen-reader behavior again. The local Lighthouse audit tests the first-visit homepage, direct homepage without the intro, a code-heavy article, and desktop. A preview audit on an intentionally noindexed site can lose SEO points for crawlability.
+
+## Vercel deployment
+
+1. Connect the Git repository to Vercel and select Astro. Vercel can serve static Astro output without an adapter. This project sets `npm ci`, `npm run build` and `dist` in `vercel.json`.
+2. Select Node.js 24, add the production domain, and set the production environment variables described above. Pull request previews stay noindexed. Keep Preview and Production variables separate.
+3. Deploy and verify the canonical URL, robots and sitemap behavior, response headers, downloadable PDF and a missing path returning the custom 404 with HTTP 404. If you enable analytics, test fresh consent, opt-in and withdrawal on the actual origin.
+
+The Vercel headers scope scripts and network access to the site and the required GA endpoints, prevent framing and MIME sniffing, and restrict browser permissions. Same-origin CSS and fonts work without inline scripts. The policy permits style attributes for Shiki code colors. Host illustrations and badge images in the static project for compatibility with the CSP.
+
+See [Vercel’s Astro deployment guide](https://vercel.com/docs/frameworks/frontend/astro).
+
+## Troubleshooting
+
+- A collection entry is missing. Check the frontmatter, filename, `draft` flag and whether the list requires `featured: true`.
+- A project or article URL changed. The collection ID derives from its filename. Keep existing filenames stable when changing titles.
+- The homepage intro does not appear. Check your reduced-motion setting, open a fresh tab session without an anchor, and verify that session storage and JavaScript are available.
+- The PDF contains older content. Rebuild, regenerate the PDF, then rebuild again so the static output contains the revised file.
+- The tag does not load. Confirm the ID and deployment environments, grant consent and check for browser blocking or a CSP violation. The site remains usable with analytics off.
+- A Lighthouse SEO audit flags crawlability. Use the production domain and indexing switches only after the demonstration material has been replaced.
