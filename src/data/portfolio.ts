@@ -40,12 +40,12 @@ export const profile: {
   contactNote: string;
 } = {
   greeting: 'Hello, World.',
-  name: '[Your Name]',
+  name: 'Makarand Hinge',
   title: 'Backend Developer.',
   intro:
     'Building reliable, secure, and scalable systems that power modern applications.',
-  demo: true,
-  email: 'hello@example.com',
+  demo: false,
+  email: 'mmh2212002@gmail.com',
   socials: [{ label: 'GitHub' }, { label: 'LinkedIn' }],
   about: [
     'I’m a backend developer interested in the systems behind good software. I enjoy designing APIs, modeling data, and tracing how a request moves through an application.',
@@ -59,13 +59,13 @@ export const profile: {
 export const skills = [
   {
     category: 'Programming Languages',
-    technologies: ['Java', 'SQL', 'TypeScript'],
+    technologies: ['Java', 'SQL'],
   },
   {
     category: 'Frameworks and Libraries',
     technologies: ['Spring Boot', 'Spring Security'],
   },
-  { category: 'Databases', technologies: ['PostgreSQL', 'Redis'] },
+  { category: 'Databases', technologies: ['PostgreSQL'] },
   {
     category: 'APIs and Integrations',
     technologies: ['REST APIs', 'MQTT', 'OpenAPI'],
@@ -76,7 +76,7 @@ export const skills = [
   },
   {
     category: 'Security and Testing',
-    technologies: ['JUnit', 'Testcontainers', 'OAuth 2.0'],
+    technologies: ['JUnit', 'OAuth 2.0'],
   },
   {
     category: 'Development Tools',

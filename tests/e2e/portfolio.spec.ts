@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { profile } from '../../src/data/portfolio';
 
 test('homepage links, keyboard skip and active sections', async ({
   page,
@@ -189,13 +190,13 @@ test('contact copies the email and suppresses unconfigured socials', async ({
   await page.goto('/#contact');
   const contact = page.getByRole('region', { name: 'Let’s Connect.' });
   await expect(
-    contact.getByRole('link', { name: 'hello@example.com' }),
-  ).toHaveAttribute('href', 'mailto:hello@example.com');
+    contact.getByRole('link', { name: profile.email }),
+  ).toHaveAttribute('href', 'mailto:' + profile.email);
   await contact.getByRole('button', { name: 'Copy email' }).click();
   await expect(contact.getByRole('status')).toHaveText('Email address copied.');
   expect(
     await page.evaluate(() => sessionStorage.getItem('clipboard-test')),
-  ).toBe('hello@example.com');
+  ).toBe(profile.email);
   await expect(
     contact.getByRole('link', { name: /GitHub|LinkedIn/ }),
   ).toHaveCount(0);

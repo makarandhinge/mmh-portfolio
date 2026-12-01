@@ -147,7 +147,18 @@ p {
   align-items: center;
   gap: clamp(0.55rem, 1.6vw, 1.5rem);
   position: relative;
+  isolation: isolate;
   pointer-events: auto;
+}
+.nav-indicator {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: -1;
+  height: 44px;
+  margin-block: auto;
+  border-radius: var(--radius-pill);
+  background: var(--color-lavender);
+  pointer-events: none;
 }
 .nav-pill a {
   display: inline-flex;
@@ -180,6 +191,12 @@ p {
 .nav-pill a[aria-current] {
   background: var(--color-lavender);
   color: var(--color-ink);
+}
+.nav-pill[data-indicator-ready] :is(.nav-desktop a, .nav-resume) {
+  transition: color 0.24s ease;
+}
+.nav-pill[data-indicator-ready] :is(.nav-desktop a, .nav-resume)[aria-current] {
+  background: transparent;
 }
 .nav-resume {
   border: 1px solid var(--color-line-light);
@@ -220,6 +237,7 @@ p {
   padding-inline: 0.85rem;
 }
 @media (max-width: 850px) {
+  .nav-indicator,
   .nav-desktop,
   .nav-pill .nav-resume {
     display: none;

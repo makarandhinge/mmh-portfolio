@@ -9,6 +9,12 @@ const home = current === '/';
     Skip to content
   </a>
   <nav class="nav-pill" aria-label="Main navigation" data-navigation>
+    <span
+      class="nav-indicator"
+      data-nav-indicator
+      aria-hidden="true"
+      hidden
+    ></span>
     <a class="nav-logo" href="/" aria-label={site.brand + ' home'}>
       {site.brand}
     </a>
@@ -76,3 +82,7 @@ const home = current === '/';
     </a>
   </nav>
 </header>
+
+<script>
+  import '../scripts/navigation';
+</script>

@@ -35,18 +35,29 @@ document.addEventListener('click', (event) => {
     anchor &&
     anchor.origin === location.origin &&
     anchor.pathname === location.pathname &&
-    anchor.hash &&
     !event.metaKey &&
     !event.ctrlKey &&
     !event.shiftKey &&
     !event.altKey
   ) {
-    closeMenu();
-    if (anchor.hash === location.hash)
-      requestAnimationFrame(() => focusHash(anchor.hash));
-  } else if (!event.target.closest('[data-mobile]')) {
-    closeMenu();
+    if (anchor.hash) {
+      closeMenu();
+      if (anchor.hash === location.hash)
+        requestAnimationFrame(() => focusHash(anchor.hash));
+      return;
+    }
+    const home = document.getElementById('home');
+    if (anchor.dataset.section === 'home' && home) {
+      event.preventDefault();
+      closeMenu();
+      if (location.href !== anchor.href)
+        history.pushState(null, '', anchor.href);
+      home.scrollIntoView();
+      focusHash('#home');
+      return;
+    }
   }
+  if (!event.target.closest('[data-mobile]')) closeMenu();
 });
 window.addEventListener('hashchange', () => focusHash(location.hash));
 window.addEventListener('pageshow', () => {
