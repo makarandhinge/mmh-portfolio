@@ -198,8 +198,13 @@ p {
 .nav-pill[data-indicator-ready] :is(.nav-desktop a, .nav-resume)[aria-current] {
   background: transparent;
 }
-.nav-resume {
-  border: 1px solid var(--color-line-light);
+.nav-pill .nav-resume,
+.nav-pill .nav-resume:hover,
+.nav-pill .nav-resume[aria-current],
+.nav-pill[data-indicator-ready] .nav-resume[aria-current] {
+  background: var(--color-lemon);
+  color: var(--color-ink);
+  border: 0;
 }
 .nav-mobile {
   display: none;
