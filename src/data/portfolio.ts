@@ -84,35 +84,81 @@ export const skills = [
   },
 ];
 
+
+
 export const experience: Experience[] = [
   {
-    role: '[Most Recent Job Title]',
-    company: '[Company Name]',
-    start: '[Start date]',
-    end: '[End date or Present]',
-    location: '[Location]',
+    role: 'Back End Engineer',
+    company: 'Meteoros Automation',
+    start: 'July 2025',
+    end: 'Present',
+    location: 'Chennai, India',
     responsibilities: [
-      'Sample responsibility: Maintain service endpoints and document API contracts.',
+      'Develop and maintain scalable backend services for IoT-focused software platforms.',
+      'Build and maintain RESTful APIs and backend components using Java and Spring Boot.',
+      'Collaborate with embedded systems engineers to enable reliable communication between backend services and IoT devices.',
+      'Work closely with frontend developers to integrate APIs and deliver end-to-end application features.',
+      'Manage databases, Linux-based environments, and backend operations to ensure system reliability.',
+      'Contribute to microservice-based architecture and real-time data processing workflows.',
     ],
     achievements: [
-      'Sample achievement: Add integration coverage for a critical request flow.',
+      'Contributed to the development of IoT platforms involving device management, access control, and industrial automation.',
+      'Worked on integrating backend services with IoT ecosystems and third-party platforms.',
+      'Gained hands-on experience in designing, developing, and maintaining production backend systems.',
     ],
-    technologies: ['Java', 'Spring Boot', 'PostgreSQL'],
+    technologies: [
+      'Java', 'Spring Boot', 'PostgreSQL', 'REST APIs',
+      'Microservices', 'Linux', 'Docker', 'IoT',
+    ],
   },
   {
-    role: '[Earlier Job Title]',
-    company: '[Previous Company]',
-    start: '[Start date]',
-    end: '[End date]',
+    role: 'Google Summer of Code Contributor',
+    company: 'Apache Wayang · Apache Software Foundation',
+    start: 'May 2026',
+    end: 'August 2026',
+    location: 'Remote',
     responsibilities: [
-      'Sample responsibility: Review data access patterns and maintain database migrations.',
+      'Designed and implemented a JDBC Driver for Apache Wayang from the ground up.',
+      'Developed core JDBC components, including connection management, statements, result handling, and metadata support.',
+      'Implemented client-server communication, connection state management, and custom TCP-based communication.',
+      'Applied software design patterns, clean-code principles, and maintainable software engineering practices.',
+      'Collaborated with the Apache Wayang community through code reviews, technical discussions, and iterative development.',
     ],
     achievements: [
-      'Sample achievement: Document a repeatable local setup for service development.',
+      'Successfully completed Google Summer of Code 2026 with Apache Wayang.',
+      'Implemented a complete JDBC Driver interface to enable JDBC-based interaction with Apache Wayang.',
+      'Contributed to an open-source Apache Software Foundation project.',
+      'Continued contributing to the Apache Wayang community beyond the GSoC program.',
     ],
-    technologies: ['SQL', 'Docker', 'Git'],
+    technologies: [
+      'Java', 'JDBC', 'TCP/IP',
+      'Client-Server Architecture', 'Software Design Patterns', 'Open Source',
+    ],
+  },
+  {
+    role: 'Back End Engineer Intern',
+    company: 'Meteoros Automation',
+    start: 'December 2024',
+    end: 'June 2025',
+    location: 'Chennai, India',
+    responsibilities: [
+      'Contributed to the development and maintenance of backend systems in an IoT-focused software environment.',
+      'Collaborated with embedded systems engineers to enable seamless backend-device communication.',
+      'Worked with frontend developers to integrate APIs and deliver application features.',
+      'Gained practical experience in real-time data handling, database management, and microservice-based architecture.',
+    ],
+    achievements: [
+      'Built practical experience in backend development and production software workflows.',
+      'Developed an understanding of IoT integrations, backend operations, and Linux environments.',
+    ],
+    technologies: [
+      'Java', 'Spring Boot', 'PostgreSQL',
+      'REST APIs', 'Linux', 'Docker',
+    ],
   },
 ];
+
+
 
 export const education: Education[] = [
   {
