@@ -21,15 +21,19 @@ import { analyticsId } from '../data/site';
       </p>
       <h2>Optional analytics</h2>
       <p>
-        When enabled and allowed, Google Analytics 4 measures visits, case study
-        and article views, résumé interactions, and link and contact actions.
-        Events use page paths and action categories. Email addresses, clipboard
-        contents, URL query parameters, and link destinations are excluded from
-        the site’s event payloads.
+        Google Analytics 4 is enabled only on the production domain and only
+        after you allow analytics. It measures page views, sessions, engagement,
+        scroll depth, traffic sources, device and browser information, and
+        approximate geographic information. Google’s Enhanced Measurement also
+        records outbound link clicks and file downloads, including the clicked
+        destination URL. The site’s custom events use page paths and event
+        names; they do not include email addresses, clipboard contents, or
+        clicked destination URLs. Page query strings and fragments are omitted.
       </p>
       <p>
         Google processes measurement data and may set first-party cookies to
-        distinguish visits. You can read{' '}
+        distinguish visits. Advertising personalization and Google Signals are
+        disabled for this tag. You can read{' '}
         <a
           href="https://policies.google.com/technologies/partner-sites"
           data-external="privacy_reference"
@@ -43,7 +47,8 @@ import { analyticsId } from '../data/site';
         Analytics starts only after you allow it. To withdraw consent, choose
         Decline analytics in Analytics preferences. This stops subsequent
         measurements and removes this site’s accessible Google Analytics
-        cookies. Withdrawal applies to future activity.
+        cookies. Your choice is stored in this browser and can be changed at any
+        time. Withdrawal applies to future activity.
       </p>
       {analyticsId ? (
         <button type="button" class="button" data-open-preferences hidden>

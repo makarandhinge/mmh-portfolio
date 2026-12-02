@@ -96,29 +96,36 @@ The generator prints `/resume` using tagged, A4-compatible print CSS, waits for 
 
 ## Domain and indexing
 
-Set `PUBLIC_SITE_URL` to the canonical origin, including `https://`, with no path. It determines canonical and social URLs, structured data and sitemap links. The sample default is `https://example.com`. Leave `PUBLIC_ENABLE_INDEXING=false` until you have replaced the placeholder profile and verified the live domain. When you enable indexing on production, the sitemap includes indexable pages and real published entries. Demonstration detail pages, privacy, 404 and Vercel preview builds retain `noindex`. The disabled sitemap is empty. Crawlers can read the HTML noindex directive. The PDF is served with a separate noindex response header.
+Set `PUBLIC_SITE_URL` to the canonical origin, including `https://`, with no path. It determines canonical and social URLs, structured data and sitemap links. The configured production origin is `https://makarandhinge.dev`. Leave `PUBLIC_ENABLE_INDEXING=false` until you have replaced the placeholder profile and verified the live domain. When you enable indexing on production, the sitemap includes indexable pages and real published entries. Demonstration detail pages, privacy, 404 and Vercel preview builds retain `noindex`. The disabled sitemap is empty. Crawlers can read the HTML noindex directive. The PDF is served with a separate noindex response header.
 
 ## GA4 and privacy
 
-Create a GA4 web data stream for the production origin, then set `PUBLIC_GA_MEASUREMENT_ID=G-…` and `PUBLIC_ENABLE_ANALYTICS=true` in the Vercel Production environment. Development and preview remain disabled by default. For a controlled preview test set `PUBLIC_ENABLE_PREVIEW_ANALYTICS=true` only in that preview environment and use a separate property if appropriate.
+Create a GA4 web data stream for `https://makarandhinge.dev`. In the Vercel **Production** environment, set:
 
-In the GA4 stream, turn off Enhanced Measurement events that would independently capture navigation, outbound links, or file downloads. In particular, disable page changes based on browser history. The site sends its own events. Check events in Realtime or DebugView with a test visit after enabling consent. Add `action_category` as an event-scoped custom dimension if you want to report on it.
+```env
+PUBLIC_SITE_URL=https://makarandhinge.dev
+PUBLIC_GA_MEASUREMENT_ID=G-F9PZ09Z5T8
+```
 
-| Event                 | When it fires                                                                         |
-| --------------------- | ------------------------------------------------------------------------------------- |
-| `page_view`           | Once per document after consent and tag load. Hash changes preserve the current view. |
-| `project_view`        | A project case study on the first tracked view of that document.                      |
-| `article_view`        | A blog article on the first tracked view of that document.                            |
-| `resume_view`         | The HTML résumé on the first tracked view of that document.                           |
-| `resume_download`     | A résumé PDF download link is activated.                                              |
-| `external_link_click` | A configured external link or a prose link to another origin is activated.            |
-| `contact_email`       | A mailto link is activated.                                                           |
-| `contact_social`      | A configured contact profile link is activated.                                       |
-| `email_copy`          | The browser confirms that the email was copied.                                       |
+The site includes GA only in a production build when `VERCEL_ENV=production`, the configured origin exactly matches the production domain, and the measurement ID is valid. The tag is loaded directly with Google’s `gtag.js` after the visitor grants analytics consent; no Tag Manager container is used. A missing ID, local build, Vercel preview build, or different site origin omits the tag and consent controls. Keep the measurement ID in Vercel’s Production environment only. Local and preview builds remain disabled without extra switches.
 
-The site sends the static document path, page title and current origin as page metadata. External events add an action category such as `project_repository`, `contact_social`, or `article_reference`. Events omit the clicked address, clipboard content, visitor query strings, fragments and referrer. Keep personal or sensitive values out of published paths and titles and review the GA4 property's retention and data settings before opting in. The Google tag receives a request only after consent. The preferences dialog can withdraw consent and clears accessible GA cookies for the site. Withdrawal syncs across documents on the same origin.
+Keep Enhanced Measurement on for scroll depth, outbound clicks and file downloads. The site manually sends one `page_view` per document after consent, so turn off **Page changes based on browser history events** in the GA4 stream’s Enhanced Measurement settings to avoid extra page views from homepage anchor navigation. Sessions, engagement, device/browser details, approximate geography and traffic attribution are handled by the Google tag and GA4. Google Signals and advertising personalization are disabled.
 
-See [Google’s manual page view documentation](https://developers.google.com/analytics/devguides/collection/ga4/views) and [Enhanced Measurement settings](https://support.google.com/analytics/answer/9216061).
+| Event             | When it fires                                                                                                           |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `page_view`       | Once per document after consent and tag load.                                                                           |
+| `project_view`    | A project case study is viewed.                                                                                         |
+| `blog_view`       | The `/blog` listing is viewed. Medium articles open on Medium and are not hosted as local detail pages.                 |
+| `resume_view`     | The HTML `/resume` page is viewed.                                                                                      |
+| `resume_download` | The `/resume.pdf` download link is activated. GA4 also records its standard `file_download` Enhanced Measurement event. |
+| `email_copy`      | The browser confirms that the email address was copied. No address or clipboard content is sent.                        |
+| `github_click`    | A GitHub profile link is activated.                                                                                     |
+| `linkedin_click`  | A LinkedIn profile link is activated.                                                                                   |
+| `changelog_view`  | The `/changelog` page is viewed.                                                                                        |
+
+GA4 Enhanced Measurement also records outbound `click` events and the clicked URL, as well as standard `file_download` events. Custom event payloads contain only the canonical page path, page title, a sanitized referrer and the event name; page query strings, fragments, email addresses and clipboard contents are omitted. Review outbound URLs and GA4 data retention before enabling consent. The consent banner appears only on the production origin; the choice is saved in local storage, can be changed from **Analytics preferences**, and withdrawal disables later tag events and clears accessible GA cookies. No analytics request is made before acceptance.
+
+See [Google’s manual page view documentation](https://developers.google.com/analytics/devguides/collection/ga4/views), [Enhanced Measurement settings](https://support.google.com/analytics/answer/9216061), and [Google’s guidance for avoiding PII](https://support.google.com/analytics/answer/6366371).
 
 ## Tests and accessibility
 
@@ -140,7 +147,7 @@ The layout uses labeled landmarks, keyboard focus rings, native menu disclosure 
 ## Vercel deployment
 
 1. Connect the Git repository to Vercel and select Astro. Vercel can serve static Astro output without an adapter. This project sets `npm ci`, `npm run build` and `dist` in `vercel.json`.
-2. Select Node.js 24, add the production domain, and set the production environment variables described above. Pull request previews stay noindexed. Keep Preview and Production variables separate.
+2. Select Node.js 24, add `makarandhinge.dev`, and set `PUBLIC_SITE_URL` and `PUBLIC_GA_MEASUREMENT_ID` in the Vercel Production environment. Keep the measurement ID out of Preview and Development environments. Pull request previews stay noindexed and analytics-free.
 3. Deploy and verify the canonical URL, robots and sitemap behavior, response headers, downloadable PDF and a missing path returning the custom 404 with HTTP 404. If you enable analytics, test fresh consent, opt-in and withdrawal on the actual origin.
 
 The Vercel headers scope scripts and network access to the site and the required GA endpoints, prevent framing and MIME sniffing, and restrict browser permissions. Same-origin CSS and fonts work without inline scripts. The policy permits style attributes for Shiki code colors. Host illustrations and badge images in the static project for compatibility with the CSP.

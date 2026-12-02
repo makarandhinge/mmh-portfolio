@@ -18,18 +18,24 @@ export const navigation = [
   { label: 'Contact', section: 'contact' },
 ];
 
-const vercelEnvironment = import.meta.env.VERCEL_ENV;
-const preview = Boolean(
-  vercelEnvironment && vercelEnvironment !== 'production',
+const productionOrigin = 'https://makarandhinge.dev';
+const configuredOrigin = (import.meta.env.PUBLIC_SITE_URL ?? '').replace(
+  /\/$/,
+  '',
 );
 const measurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID ?? '';
 export const analyticsId =
   import.meta.env.PROD &&
-  (!preview || import.meta.env.PUBLIC_ENABLE_PREVIEW_ANALYTICS === 'true') &&
-  import.meta.env.PUBLIC_ENABLE_ANALYTICS === 'true' &&
+  import.meta.env.VERCEL_ENV === 'production' &&
+  configuredOrigin === productionOrigin &&
   /^G-[A-Z0-9]+$/.test(measurementId)
     ? measurementId
     : '';
+
+const vercelEnvironment = import.meta.env.VERCEL_ENV;
+const preview = Boolean(
+  vercelEnvironment && vercelEnvironment !== 'production',
+);
 
 export const indexing =
   import.meta.env.PROD &&

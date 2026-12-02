@@ -20,6 +20,7 @@ export const changelog: ChangelogEntry[] = [
       'Refined the Contact section with centered social links and a fully detached liquid email-copy success animation.',
       'Highlighted the Engineering Interests heading in lavender.',
       'Fixed the Skills-active scrollbar color using the root scrolling element, native scrollbar styling, and an older WebKit fallback.',
+      'Enabled production-only Google Analytics 4 with consent controls, privacy updates, and custom portfolio events.',
     ],
   },
   {

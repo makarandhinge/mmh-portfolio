@@ -1,6 +1,13 @@
+import {
+  createAnalyticsClient,
+  isAnalyticsEventName,
+  type AnalyticsEventName,
+} from '../lib/analytics';
+
 type Consent = 'granted' | 'denied';
 type Tag = (...args: unknown[]) => void;
 type AnalyticsWindow = Window & { dataLayer?: unknown[] };
+
 const root = document.querySelector<HTMLElement>('[data-analytics-id]');
 const id = root?.dataset.analyticsId;
 if (root && id) initialize(root, id);
@@ -12,6 +19,9 @@ function initialize(root: HTMLElement, id: string) {
   const dialog = root.querySelector<HTMLDialogElement>('dialog');
   const status = root.querySelector<HTMLElement>('[data-consent-status]');
   if (!banner || !dialog || !status) return;
+  const consentBanner = banner;
+  const consentDialog = dialog;
+  const consentStatus = status;
 
   let consent = readConsent();
   let configured = false;
@@ -20,6 +30,13 @@ function initialize(root: HTMLElement, id: string) {
   let tag: Tag | undefined;
   let returnFocus: HTMLElement | undefined;
   root.hidden = false;
+
+  const client = createAnalyticsClient(
+    () => consent === 'granted' && configured && Boolean(tag),
+    (name, parameters) => tag?.('event', name, parameters),
+    pageContext,
+  );
+
   for (const control of document.querySelectorAll<HTMLElement>(
     '[data-open-preferences]',
   )) {
@@ -35,33 +52,58 @@ function initialize(root: HTMLElement, id: string) {
     }
   }
 
-  // Derive the tracked URL from the static canonical rather than visitor-supplied queries or hashes.
-  const canonical = document.querySelector<HTMLLinkElement>(
-    'link[rel="canonical"]',
-  );
-  const pageUrl = new URL(location.origin);
-  if (canonical) pageUrl.pathname = new URL(canonical.href).pathname;
-  const pagePath = pageUrl.pathname;
+  function pageContext() {
+    const canonical = document.querySelector<HTMLLinkElement>(
+      'link[rel="canonical"]',
+    );
+    const pageUrl = canonical
+      ? new URL(canonical.href)
+      : new URL(location.pathname, location.origin);
+    let referrer = '';
+    if (document.referrer) {
+      try {
+        const source = new URL(document.referrer);
+        // Retain the source origin for attribution while dropping query strings
+        // and fragments that could contain personal or sensitive information.
+        referrer =
+          source.origin === pageUrl.origin
+            ? new URL(source.pathname, source.origin).href
+            : source.origin;
+      } catch {
+        referrer = '';
+      }
+    }
+    return {
+      location: pageUrl.href,
+      path: pageUrl.pathname,
+      title: document.title,
+      referrer,
+    };
+  }
 
-  function event(name: string, category?: string) {
-    if (consent !== 'granted' || !configured || !tag) return;
-    tag('event', name, {
-      page_location: pageUrl.href,
-      page_path: pagePath,
-      page_title: document.title,
-      page_referrer: '',
-      ...(category ? { action_category: category } : {}),
-    });
+  function event(name: AnalyticsEventName) {
+    client.event(name);
   }
 
   function sendPageView() {
     if (!configured || sentView || consent !== 'granted') return;
     sentView = true;
     event('page_view');
-    const pageKind = document.body.dataset.page;
-    if (pageKind === 'project') event('project_view');
-    if (pageKind === 'article') event('article_view');
-    if (pageKind === 'resume') event('resume_view');
+    switch (document.body.dataset.page) {
+      case 'project':
+        event('project_view');
+        break;
+      case 'article':
+      case 'blog':
+        event('blog_view');
+        break;
+      case 'resume':
+        event('resume_view');
+        break;
+      case 'changelog':
+        event('changelog_view');
+        break;
+    }
   }
 
   function start() {
@@ -83,13 +125,14 @@ function initialize(root: HTMLElement, id: string) {
       'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);
     script.onload = () => {
       if (consent !== 'granted' || !tag) return;
+      const context = pageContext();
       tag('js', new Date());
       tag('config', id, {
         send_page_view: false,
         allow_google_signals: false,
         allow_ad_personalization_signals: false,
-        page_location: pageUrl.href,
-        page_referrer: '',
+        page_location: context.location,
+        page_referrer: context.referrer,
       });
       configured = true;
       sendPageView();
@@ -97,6 +140,7 @@ function initialize(root: HTMLElement, id: string) {
     script.onerror = () => {
       script?.remove();
       script = undefined;
+      tag = undefined;
     };
     document.head.append(script);
   }
@@ -107,6 +151,7 @@ function initialize(root: HTMLElement, id: string) {
       if (script) script.onload = null;
       script?.remove();
       script = undefined;
+      tag = undefined;
     }
     const hostname = location.hostname.split('.');
     const domains = [
@@ -125,14 +170,13 @@ function initialize(root: HTMLElement, id: string) {
 
   function apply(next: Consent | null) {
     consent = next;
-    if (banner) banner.hidden = consent !== null;
-    if (status)
-      status.textContent =
-        consent === 'granted'
-          ? 'Current choice: allowed.'
-          : consent === 'denied'
-            ? 'Current choice: declined.'
-            : 'No choice saved.';
+    consentBanner.hidden = consent !== null;
+    consentStatus.textContent =
+      consent === 'granted'
+        ? 'Current choice: allowed.'
+        : consent === 'denied'
+          ? 'Current choice: declined.'
+          : 'No choice saved.';
     if (consent === 'granted') start();
     else stop();
   }
@@ -144,7 +188,7 @@ function initialize(root: HTMLElement, id: string) {
     );
     if (preferences) {
       returnFocus = preferences;
-      dialog.showModal();
+      consentDialog.showModal();
       return;
     }
     const choice =
@@ -156,31 +200,18 @@ function initialize(root: HTMLElement, id: string) {
         /* Keep the choice for this document. */
       }
       apply(choice);
-      if (dialog.open) dialog.close();
+      if (consentDialog.open) consentDialog.close();
       else document.getElementById('main')?.focus({ preventScroll: true });
       return;
     }
-    const element = click.target.closest<HTMLElement>(
-      '[data-event], [data-external], .prose a[href]',
-    );
-    if (!element) return;
-    const name = element.dataset.event;
-    const external = element.dataset.external;
-    if (name === 'resume_download' || name === 'contact_email') event(name);
-    if (external === 'contact_social') event('contact_social');
-    if (
-      external ||
-      (element instanceof HTMLAnchorElement &&
-        /^https?:$/.test(element.protocol) &&
-        element.origin !== location.origin)
-    ) {
-      event('external_link_click', external || 'article_reference');
-    }
+    const name =
+      click.target.closest<HTMLElement>('[data-event]')?.dataset.event;
+    if (isAnalyticsEventName(name) && name !== 'email_copy') event(name);
   });
   document.addEventListener('portfolio:email-copied', () =>
     event('email_copy'),
   );
-  dialog.addEventListener('close', () =>
+  consentDialog.addEventListener('close', () =>
     returnFocus?.focus({ preventScroll: true }),
   );
   addEventListener('storage', (change) => {
