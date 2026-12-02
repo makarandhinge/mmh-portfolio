@@ -44,17 +44,27 @@ export const profile: {
   name: 'Makarand Hinge',
   title: 'Backend Developer.',
   intro:
-    'Building reliable, secure, and scalable systems that power modern applications.',
+    'Building reliable systems, exploring engineering fundamentals, and questioning how things work.',
   demo: false,
   email: 'mmh2212002@gmail.com',
   socials: [{ label: 'GitHub' }, { label: 'LinkedIn' }],
+
   about: [
-    'I’m a backend developer interested in the systems behind good software. I enjoy designing APIs, modeling data, and tracing how a request moves through an application.',
-    'I value clear contracts, predictable failure modes, and tests that explain how a system should behave. The projects here explore those ideas through small, concrete examples.',
+    "I'm a backend developer curious about how things work beneath the surface. I enjoy exploring technology, understanding fundamentals, and solving problems beyond the obvious.",
+    "I like challenging assumptions, questioning ideas, and exploring different approaches. I believe good discussions should be driven by reasoning, not hierarchy, and I'm always open to a better perspective.",
+    'I learn by building, experimenting, breaking things, and understanding why they fail. For me, engineering is about staying curious, thinking independently, and continuously learning.',
   ],
-  focus: ['API design', 'Data modeling', 'Distributed systems', 'Reliability'],
+
+  focus: [
+    'Question Assumptions',
+    'Challenge Perspectives',
+    'Explore Alternatives',
+    'Reason Over Hierarchy',
+    'Stay Open-Minded',
+  ],
+
   contactNote:
-    'Have a project in mind or want to talk about backend engineering? Send me a note.',
+    'Have an interesting problem, a different perspective, or want to discuss engineering? Let’s talk.',
 };
 
 export const skills = [

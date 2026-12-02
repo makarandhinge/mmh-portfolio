@@ -16,6 +16,7 @@ export const changelog: ChangelogEntry[] = [
       'Kept separators between article rows and removed the trailing divider after the final row.',
       'Redesigned homepage education entries with consistent lavender accents, qualification details, and locations.',
       'Removed the standalone Resume section and hero action buttons; Resume remains available from the floating navigation.',
+      'Updated the profile introduction and About content to emphasize curiosity, engineering fundamentals, and independent reasoning.',
     ],
   },
   {
