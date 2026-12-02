@@ -17,6 +17,9 @@ export const changelog: ChangelogEntry[] = [
       'Redesigned homepage education entries with consistent lavender accents, qualification details, and locations.',
       'Removed the standalone Resume section and hero action buttons; Resume remains available from the floating navigation.',
       'Updated the profile introduction and About content to emphasize curiosity, engineering fundamentals, and independent reasoning.',
+      'Refined the Contact section with centered social links and a fully detached liquid email-copy success animation.',
+      'Highlighted the Engineering Interests heading in lavender.',
+      'Fixed the Skills-active scrollbar color using the root scrolling element, native scrollbar styling, and an older WebKit fallback.',
     ],
   },
   {

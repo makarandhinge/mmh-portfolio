@@ -6,6 +6,27 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 7rem;
 }
+html.skills-scrollbar-active,
+body.skills-scrollbar-active {
+  scrollbar-color: var(--color-lavender) transparent;
+  scrollbar-width: auto;
+}
+@supports not (scrollbar-color: #a668ff transparent) {
+  html.skills-scrollbar-active::-webkit-scrollbar,
+  body.skills-scrollbar-active::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  html.skills-scrollbar-active::-webkit-scrollbar-thumb,
+  body.skills-scrollbar-active::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background-color: var(--color-lavender);
+  }
+  html.skills-scrollbar-active::-webkit-scrollbar-track,
+  body.skills-scrollbar-active::-webkit-scrollbar-track {
+    background-color: transparent;
+  }
+}
 body {
   margin: 0;
   background: var(--color-lemon);
@@ -437,6 +458,9 @@ p {
 .focus-box ul {
   margin-top: 0.7rem;
 }
+.focus-box h3.eyebrow {
+  color: var(--color-lavender);
+}
 .focus-box li {
   padding-block: 0.45rem;
   border-top: 1px solid var(--color-line-light);
@@ -706,28 +730,145 @@ p {
   justify-self: end;
   white-space: nowrap;
 }
-.contact h2 {
-  font-size: clamp(2.5rem, 8vw, 7rem);
+.section.contact {
+  display: block;
+  padding-block: clamp(4.5rem, 12vw, 10rem);
 }
-.contact-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem 1rem;
+.contact-heading,
+.contact-content {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+.contact-heading h2 {
+  margin: 0;
+  font-size: clamp(3rem, 10vw, 8rem);
+}
+.contact-heading h2 span {
+  color: var(--color-lavender);
+}
+.contact-content {
+  margin-top: clamp(1.5rem, 4vw, 2.5rem);
+}
+.contact-email-stage {
+  position: relative;
+  isolation: isolate;
+  width: max-content;
+  max-width: 100%;
+}
+.contact-email-pill {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  max-width: 100%;
+  min-height: 3.75rem;
   align-items: center;
-  margin-top: 0.7rem;
+  gap: clamp(0.45rem, 2vw, 1rem);
+  padding: 0.4rem 0.55rem 0.4rem clamp(0.8rem, 2.4vw, 1.4rem);
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  color: var(--color-lemon);
 }
 .email-link {
-  font: 650 clamp(1rem, 3vw, 2rem) var(--font-mono);
-  text-decoration: underline;
-  text-underline-offset: 0.16em;
+  display: inline-flex;
+  min-width: 0;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--color-lemon);
+  font: 600 clamp(0.75rem, 3.5vw, 1.15rem) var(--font-mono);
+  line-height: 1.25;
+  text-align: left;
+  text-decoration: none;
   overflow-wrap: anywhere;
 }
-.email-link:hover {
-  background: var(--color-lavender);
+.email-link svg,
+.contact-copy-button svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
 }
-.copy-status {
-  min-height: 1.6em;
-  margin: 0.5rem 0;
+.contact-copy-button {
+  display: inline-grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-lemon);
+}
+.contact-copy-button:hover,
+.contact-copy-button:focus-visible {
+  background: transparent;
+}
+.contact-copy-button[disabled] {
+  cursor: wait;
+}
+.contact-email-stage:has(.contact-copy-button:focus-visible)
+  .contact-email-pill {
+  outline: 2px solid var(--color-lavender);
+  outline-offset: 4px;
+}
+.contact-liquid {
+  position: absolute;
+  z-index: 1;
+  inset: 0 auto auto 0;
+  width: calc(100% + 3.5rem);
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.contact-liquid [data-liquid-pill],
+.contact-liquid [data-liquid-drop] {
+  fill: var(--color-ink);
+}
+.contact-liquid [data-liquid-check] {
+  visibility: hidden;
+  stroke: var(--color-lavender);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3.5;
+}
+.contact-socials {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1.75rem;
+  margin-top: 1.25rem;
+  font: 600 0.9rem var(--font-mono);
+}
+.contact-socials a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+.contact-socials svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: 0 0 auto;
+  fill: currentColor;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 .site-footer {
   display: flex;

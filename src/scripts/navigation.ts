@@ -2,6 +2,7 @@ import type { gsap } from 'gsap';
 
 const nav = document.querySelector<HTMLElement>('[data-navigation]');
 const indicator = nav?.querySelector<HTMLElement>('[data-nav-indicator]');
+const scrollingElement = document.scrollingElement;
 
 if (nav && indicator) initialize(nav, indicator);
 
@@ -16,6 +17,7 @@ function initialize(nav: HTMLElement, indicator: HTMLElement) {
     document.body.dataset.page === 'home'
       ? Array.from(document.querySelectorAll<HTMLElement>('main section[id]'))
       : [];
+  scrollingElement?.classList.remove('skills-scrollbar-active');
   const mobile = matchMedia('(max-width: 850px)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const geometry = { x: 0, width: 0, height: 0 };
@@ -134,6 +136,10 @@ function initialize(nav: HTMLElement, indicator: HTMLElement) {
     const active = sectionFor(sections[nextIndex]?.id ?? 'home');
     if (active !== activeSection) {
       activeSection = active;
+      scrollingElement?.classList.toggle(
+        'skills-scrollbar-active',
+        active === 'skills',
+      );
       for (const link of links) {
         const section = link.dataset.section ?? 'resume';
         if (section === active) link.setAttribute('aria-current', 'location');

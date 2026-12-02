@@ -69,7 +69,6 @@ matchMedia('(max-width: 850px)').addEventListener('change', () => closeMenu());
 const copyEmail =
   document.querySelector<HTMLButtonElement>('[data-copy-email]');
 if (copyEmail) {
-  copyEmail.hidden = false;
   copyEmail.addEventListener('click', async () => {
     const status = document.querySelector('[data-email-status]');
     if (!status) return;
@@ -80,6 +79,7 @@ if (copyEmail) {
     } catch {
       status.textContent =
         'Could not copy. Select the email address to copy it manually.';
+      copyEmail.disabled = false;
     }
   });
 }

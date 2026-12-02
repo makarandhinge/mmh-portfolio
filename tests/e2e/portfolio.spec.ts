@@ -21,18 +21,37 @@ test('homepage links, keyboard skip and active sections', async ({
   await page.keyboard.press('Enter');
   await expect(page.locator('main')).toBeFocused();
   const nav = page.getByRole('navigation', { name: 'Main navigation' });
-  for (const [label, hash] of [
+  const sections: [string, string][] = [
     ['About', 'about'],
     ['Skills', 'skills'],
     ['Experience', 'experience'],
     ['Projects', 'projects'],
     ['Blog', 'blog'],
     ['Contact', 'contact'],
-  ]) {
+  ];
+  for (const [label, hash] of sections) {
     const link = nav.getByRole('link', { name: label, exact: true });
     await link.click();
     await expect(page).toHaveURL(new RegExp('#' + hash + '$'));
     await expect(link).toHaveAttribute('aria-current', 'location');
+    const root = page.locator('html');
+    if (hash === 'skills') {
+      await expect(root).toHaveClass(/skills-scrollbar-active/);
+    } else {
+      await expect(root).not.toHaveClass(/skills-scrollbar-active/);
+    }
+    const scrollbarColor = await root.evaluate((element) => {
+      const supported = CSS.supports('scrollbar-color: #A668FF auto');
+      return {
+        supported,
+        color: getComputedStyle(element).scrollbarColor,
+      };
+    });
+    if (scrollbarColor.supported) {
+      expect(scrollbarColor.color).toBe(
+        hash === 'skills' ? 'rgb(166, 104, 255) rgba(0, 0, 0, 0)' : 'auto',
+      );
+    }
     const heading = page.locator('#' + hash + '-title');
     await expect(heading).toBeFocused();
     expect((await heading.boundingBox())?.y).toBeGreaterThan(80);
@@ -42,8 +61,10 @@ test('homepage links, keyboard skip and active sections', async ({
     'aria-current',
     'location',
   );
+  await expect(page.locator('html')).toHaveClass(/skills-scrollbar-active/);
   await nav.getByRole('link', { name: 'Home', exact: true }).click();
   await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator('html')).not.toHaveClass(/skills-scrollbar-active/);
   await nav.getByRole('link', { name: 'Resume' }).click();
   await expect(page).toHaveURL(/\/resume$/);
 });
@@ -71,6 +92,20 @@ test('mobile menu opens by keyboard, restores focus, and closes on selection', a
   await expect(
     page.getByRole('heading', { name: 'Projects', exact: true }),
   ).toBeFocused();
+});
+
+test('only the Engineering Interests heading uses lavender text', async ({
+  page,
+}) => {
+  await page.goto('/#about');
+  await expect(page.locator('.focus-box h3')).toHaveCSS(
+    'color',
+    'rgb(166, 104, 255)',
+  );
+  await expect(page.locator('.focus-box li').first()).toHaveCSS(
+    'color',
+    'rgb(255, 242, 26)',
+  );
 });
 
 test('projects are published selectively and missing optional links are hidden', async ({
@@ -226,9 +261,10 @@ test('résumé offers a real PDF and applies print styles', async ({
   await expect(page.locator('body')).toHaveCSS('color', 'rgb(0, 0, 0)');
 });
 
-test('contact copies the email and suppresses unconfigured socials', async ({
+test('contact copies the email and links to configured social profiles', async ({
   page,
 }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', {
       value: {
@@ -238,23 +274,95 @@ test('contact copies the email and suppresses unconfigured socials', async ({
     });
   });
   await page.goto('/#contact');
-  const contact = page.getByRole('region', { name: 'Let’s Connect.' });
+  const contact = page.getByRole('region', { name: 'Say hello.' });
   await expect(
     contact.getByRole('link', { name: profile.email }),
   ).toHaveAttribute('href', 'mailto:' + profile.email);
-  await contact.getByRole('button', { name: 'Copy email' }).click();
+  const copyButton = contact.getByRole('button', {
+    name: 'Copy email address',
+  });
+  await expect(copyButton).not.toHaveAttribute('title');
+  const headingCenter = await contact.locator('h2').evaluate((heading) => {
+    const { left, width } = heading.getBoundingClientRect();
+    return left + width / 2;
+  });
+  const pillCenter = await contact
+    .locator('.contact-email-pill')
+    .evaluate((pill) => {
+      const { left, width } = pill.getBoundingClientRect();
+      return left + width / 2;
+    });
+  expect(Math.abs(headingCenter - pillCenter)).toBeLessThan(1);
+  await copyButton.hover();
+  await expect(copyButton).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await copyButton.click();
   await expect(contact.getByRole('status')).toHaveText('Email address copied.');
+  const animation = contact.locator('[data-liquid-svg]');
+  const tick = contact.locator('[data-liquid-check]');
+  await expect(animation).toBeVisible();
+  await expect(tick).toHaveCSS('visibility', 'hidden');
+  await expect(tick).toHaveCSS('visibility', 'visible', { timeout: 1300 });
+  const separationGap = await animation
+    .locator('[data-liquid-drop]')
+    .evaluate((drop) => {
+      const center = Number(drop.getAttribute('cx'));
+      const radius = Number(drop.getAttribute('r'));
+      const pillWidth = Number(
+        drop
+          .closest('svg')
+          ?.querySelector('[data-liquid-pill]')
+          ?.getAttribute('width'),
+      );
+      return center - radius - pillWidth;
+    });
+  expect(separationGap).toBeGreaterThanOrEqual(8);
+  const pillCenterDuringAnimation = await contact
+    .locator('.contact-email-pill')
+    .evaluate((pill) => {
+      const { left, width } = pill.getBoundingClientRect();
+      return left + width / 2;
+    });
+  expect(Math.abs(headingCenter - pillCenterDuringAnimation)).toBeLessThan(1);
   expect(
     await page.evaluate(() => sessionStorage.getItem('clipboard-test')),
   ).toBe(profile.email);
-  await expect(
-    contact.getByRole('link', { name: /GitHub|LinkedIn/ }),
-  ).toHaveCount(0);
+  const socialProfiles: [string, string][] = [
+    ['GitHub', 'https://github.com/makarandhinge'],
+    ['LinkedIn', 'https://www.linkedin.com/in/makarandhinge/'],
+  ];
+  for (const [name, url] of socialProfiles) {
+    const socialLink = contact.getByRole('link', { name });
+    await expect(socialLink).toHaveAttribute('href', url);
+    await expect(socialLink).toHaveAttribute('target', '_blank');
+    await expect(socialLink).toHaveAttribute('rel', 'noopener noreferrer');
+    await expect(socialLink.locator('svg')).toHaveCount(1);
+  }
+  await expect(copyButton).toBeEnabled();
   await page.evaluate(() => {
     navigator.clipboard.writeText = () => Promise.reject(new Error('Denied'));
   });
-  await contact.getByRole('button', { name: 'Copy email' }).click();
+  await copyButton.click();
   await expect(contact.getByRole('status')).toContainText('Could not copy');
+});
+
+test('contact copy skips the liquid animation for reduced motion', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: () => Promise.resolve() },
+    });
+  });
+  await page.goto('/#contact');
+  const contact = page.getByRole('region', { name: 'Say hello.' });
+  const copyButton = contact.getByRole('button', {
+    name: 'Copy email address',
+  });
+  await copyButton.click();
+  await expect(contact.getByRole('status')).toHaveText('Email address copied.');
+  await expect(contact.locator('[data-liquid-svg]')).toBeHidden();
+  await expect(copyButton).toBeEnabled();
 });
 
 test('all representative viewport widths keep the homepage, Medium blog and résumé within the viewport', async ({
