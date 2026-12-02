@@ -12,7 +12,10 @@ test('intro plays once and restores access to the homepage', async ({
   await expect(intro).toHaveCount(0);
   await expect(page.locator('main')).toBeFocused();
   await expect(page.locator('html')).not.toHaveClass(/intro-lock/);
-  await page.getByRole('link', { name: 'Explore My Work' }).click();
+  await page
+    .getByRole('navigation', { name: 'Main navigation' })
+    .getByRole('link', { name: 'Projects' })
+    .click();
   await expect(page).toHaveURL(/#projects$/);
   await page.goto('/projects');
   await page.goto('/');
@@ -181,7 +184,10 @@ test('reduced motion, deep links, and script failures leave content available', 
   await page.route(/\/_astro\/.*intro.*\.js/, (route) => route.abort());
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await page.getByRole('link', { name: 'Explore My Work' }).click();
+  await page
+    .getByRole('navigation', { name: 'Main navigation' })
+    .getByRole('link', { name: 'Projects' })
+    .click();
   await expect(page).toHaveURL(/#projects$/);
 });
 

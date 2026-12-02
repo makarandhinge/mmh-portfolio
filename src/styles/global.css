@@ -352,10 +352,7 @@ p {
   display: block;
 }
 .hero-bottom {
-  display: flex;
-  gap: 1.4rem 4rem;
-  flex-wrap: wrap;
-  align-items: center;
+  display: block;
   margin-top: clamp(1.5rem, 5vh, 3.2rem);
 }
 .hero-bottom p {
@@ -524,6 +521,33 @@ p {
 }
 .record p + p {
   margin-top: 0.35rem;
+}
+.education-list {
+  display: grid;
+  gap: clamp(2rem, 5vw, 3.75rem);
+}
+.education-entry {
+  --education-accent: var(--color-lavender);
+
+  position: relative;
+  padding-left: 1.25rem;
+}
+.education-entry::before {
+  position: absolute;
+  inset: 0.2rem auto 0.2rem 0;
+  width: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--education-accent);
+  content: '';
+}
+.education-entry .education-duration {
+  margin: 0 0 0.5rem;
+}
+.education-entry h3 {
+  margin: 0 0 0.4rem;
+}
+.education-entry p + p {
+  margin-top: 0.25rem;
 }
 .record a,
 .prose a,

@@ -20,6 +20,12 @@ const [projects, articles] = await Promise.all([
   getMediumArticles(),
 ]);
 const featured = projects.filter(({ data }) => data.featured).slice(0, 4);
+const institutionName = (institution: string, location: string) => {
+  const suffix = ', ' + location;
+  return institution.endsWith(suffix)
+    ? institution.slice(0, -suffix.length)
+    : institution;
+};
 const structured: Record<string, unknown>[] = [
   { '@type': 'WebSite', name: 'MMH', url: Astro.site?.href },
 ];
@@ -73,14 +79,6 @@ if (!profile.demo) {
       </h1>
       <div class="hero-bottom">
         <p>{profile.intro}</p>
-        <div class="actions">
-          <a class="button button-dark" href="#projects">
-            Explore My Work
-          </a>
-          <a class="button" href="/resume">
-            View Resume
-          </a>
-        </div>
       </div>
     </div>
     <div class="hero-foot">
@@ -157,26 +155,21 @@ if (!profile.demo) {
     <ArticleList entries={articles.slice(0, 3)} />
   </Section>
   <Section id="education" number="06" title="Education">
-    {profile.demo && <p class="eyebrow demo-label">Sample education</p>}
-    {education.map((item) => (
-      <article class="record" data-reveal>
-        <p class="eyebrow">
-          {item.start} – {item.end}
-        </p>
-        <h3>
-          {item.qualification} · {item.field}
-        </h3>
-        <p>{item.institution}</p>
-        {item.description && <p>{item.description}</p>}
-        {item.achievements?.length && (
-          <ul class="detail-list">
-            {item.achievements.map((achievement) => (
-              <li>{achievement}</li>
-            ))}
-          </ul>
-        )}
-      </article>
-    ))}
+    <div class="education-list">
+      {[...education]
+        .sort((a, b) => b.end.localeCompare(a.end))
+        .map((item) => (
+          <article class="education-entry" data-reveal>
+            <p class="eyebrow education-duration">
+              {item.start} – {item.end}
+            </p>
+            <h3>{item.qualification}</h3>
+            <p>{item.field}</p>
+            <p>{institutionName(item.institution, item.location)}</p>
+            <p>{item.location}</p>
+          </article>
+        ))}
+    </div>
   </Section>
   <Section id="certifications" number="07" title="Certifications">
     {profile.demo && (
@@ -210,25 +203,9 @@ if (!profile.demo) {
       ))}
     </div>
   </Section>
-  <Section id="resume" number="08" title="Resume">
-    <p>Read the full résumé online or download a printable PDF.</p>
-    <div class="actions section-action">
-      <a class="button button-dark" href="/resume">
-        View Resume
-      </a>
-      <a
-        class="button"
-        href="/resume.pdf"
-        download
-        data-event="resume_download"
-      >
-        Download PDF
-      </a>
-    </div>
-  </Section>
   <Section
     id="contact"
-    number="09"
+    number="08"
     title="Let’s Connect."
     class="full-section contact"
   >

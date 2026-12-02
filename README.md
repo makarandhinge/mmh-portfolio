@@ -54,7 +54,7 @@ In restricted environments, set `ASTRO_TELEMETRY_DISABLED=1` when running Astro 
 
 ## Routes
 
-- `/` has About, Skills, Experience, Projects, Blog, Education, Certifications, Resume and Contact in a single page.
+- `/` has About, Skills, Experience, Projects, Blog, Education, Certifications and Contact in a single page. Resume remains available from the floating navigation.
 - `/projects` and `/projects/[slug]` list and render published project case studies.
 - `/blog` lists current Medium articles; `/api/medium.json` is the static JSON snapshot used by the deployment.
 - `/resume` has accessible HTML, print controls and a link to `/resume.pdf`.

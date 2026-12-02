@@ -12,6 +12,7 @@ type Education = {
   institution: string;
   qualification: string;
   field: string;
+  location: string;
   start: string;
   end: string;
   description?: string;
@@ -84,8 +85,6 @@ export const skills = [
   },
 ];
 
-
-
 export const experience: Experience[] = [
   {
     role: 'Back End Engineer',
@@ -107,8 +106,14 @@ export const experience: Experience[] = [
       'Gained hands-on experience in designing, developing, and maintaining production backend systems.',
     ],
     technologies: [
-      'Java', 'Spring Boot', 'PostgreSQL', 'REST APIs',
-      'Microservices', 'Linux', 'Docker', 'IoT',
+      'Java',
+      'Spring Boot',
+      'PostgreSQL',
+      'REST APIs',
+      'Microservices',
+      'Linux',
+      'Docker',
+      'IoT',
     ],
   },
   {
@@ -131,8 +136,12 @@ export const experience: Experience[] = [
       'Continued contributing to the Apache Wayang community beyond the GSoC program.',
     ],
     technologies: [
-      'Java', 'JDBC', 'TCP/IP',
-      'Client-Server Architecture', 'Software Design Patterns', 'Open Source',
+      'Java',
+      'JDBC',
+      'TCP/IP',
+      'Client-Server Architecture',
+      'Software Design Patterns',
+      'Open Source',
     ],
   },
   {
@@ -152,23 +161,37 @@ export const experience: Experience[] = [
       'Developed an understanding of IoT integrations, backend operations, and Linux environments.',
     ],
     technologies: [
-      'Java', 'Spring Boot', 'PostgreSQL',
-      'REST APIs', 'Linux', 'Docker',
+      'Java',
+      'Spring Boot',
+      'PostgreSQL',
+      'REST APIs',
+      'Linux',
+      'Docker',
     ],
   },
 ];
 
-
-
 export const education: Education[] = [
   {
-    institution: '[Institution Name]',
-    qualification: '[Qualification]',
-    field: '[Field of Study]',
-    start: '[Start date]',
-    end: '[End date]',
+    institution:
+      'Sharad Institute of Technology College of Engineering, Ichalkaranji',
+    qualification: 'Bachelor of Technology (B.Tech)',
+    field: 'Computer Science and Engineering',
+    location: 'Ichalkaranji',
+    start: '2021',
+    end: '2025',
     description:
-      'Sample entry for a degree, diploma, or other academic program.',
+      'Graduated in Computer Science and Engineering, developing a strong foundation in software development, data structures, algorithms, database management, and computer systems.',
+  },
+  {
+    institution: 'Shraddha Junior College, Kagal',
+    qualification: 'Higher Secondary Certificate (HSC)',
+    field: 'Science',
+    location: 'Kagal',
+    start: '2019',
+    end: '2021',
+    description:
+      'Completed higher secondary education with a focus on Science, including mathematics, physics, and chemistry.',
   },
 ];
 

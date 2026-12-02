@@ -48,7 +48,10 @@ test('opt-in analytics records one view per document and honors withdrawal', asy
     .poll(async () => (await events()).map((entry) => entry[1]))
     .toEqual(['page_view']);
   expect(JSON.stringify(await records())).not.toContain('debug=private');
-  await page.getByRole('link', { name: 'Explore My Work' }).click();
+  await page
+    .getByRole('navigation', { name: 'Main navigation' })
+    .getByRole('link', { name: 'Projects' })
+    .click();
   expect((await events()).map((entry) => entry[1])).toEqual(['page_view']);
   await page.getByRole('link', { name: 'Queue Relay' }).click();
   await expect
