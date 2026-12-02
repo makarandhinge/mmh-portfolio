@@ -34,16 +34,4 @@ export const collections = {
       demoUrl: url.optional(),
     }),
   }),
-  blog: defineCollection({
-    loader: glob({ pattern: '*.{md,mdx}', base: './src/content/blog' }),
-    schema: common
-      .extend({
-        tags: z.array(text).min(1),
-        updated: z.coerce.date().optional(),
-      })
-      .refine(({ published, updated }) => !updated || updated >= published, {
-        message: 'Updated date must be on or after publication.',
-        path: ['updated'],
-      }),
-  }),
 };

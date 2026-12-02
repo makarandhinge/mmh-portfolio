@@ -44,7 +44,7 @@ test('homepage links, keyboard skip and active sections', async ({
   );
   await nav.getByRole('link', { name: 'Home', exact: true }).click();
   await expect(page).toHaveURL(/\/$/);
-  await nav.getByRole('link', { name: 'Résumé' }).click();
+  await nav.getByRole('link', { name: 'Resume' }).click();
   await expect(page).toHaveURL(/\/resume$/);
 });
 
@@ -101,41 +101,91 @@ test('projects are published selectively and missing optional links are hidden',
   expect(await missing.text()).toContain('Page not found.');
 });
 
-test('articles include reading time, an accessible contents list, anchors and code copy', async ({
+test('Medium articles use live RSS metadata and safe external links', async ({
   page,
   request,
 }) => {
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, 'clipboard', {
-      value: {
-        writeText: (value: string) =>
-          Promise.resolve(sessionStorage.setItem('clipboard-test', value)),
-      },
-    });
-  });
+  const response = await request.get('/api/medium.json');
+  expect(response.ok()).toBeTruthy();
+  const articles = (await response.json()) as {
+    title: string;
+    url: string;
+    publishedAt: string | null;
+    readingMinutes: number;
+    tags: string[];
+    category: string;
+  }[];
+  expect(articles.length).toBeGreaterThan(0);
+  expect(articles[0]?.url).toMatch(/^https:\/\//);
+  expect(articles[0]?.readingMinutes).toBeGreaterThan(0);
+  const datedArticles = articles
+    .map(({ publishedAt }) => publishedAt)
+    .filter((date): date is string => date !== null);
+  expect(datedArticles).toEqual(
+    [...datedArticles].sort((a, b) => Date.parse(b) - Date.parse(a)),
+  );
+
   await page.goto('/blog');
-  await expect(page.locator('.article-list > li')).toHaveCount(3);
-  await page
-    .getByRole('link', { name: 'Designing Idempotent Write APIs' })
-    .click();
-  await expect(page.getByText(/min read/)).toBeVisible();
-  await expect(page.getByText(/Updated/)).toBeVisible();
-  await page
-    .getByRole('navigation', { name: 'On this page' })
-    .getByRole('link', { name: 'Store the outcome atomically' })
-    .click();
-  await expect(page).toHaveURL(/#store-the-outcome-atomically$/);
-  await expect(
-    page.getByRole('link', { name: 'Link to Store the outcome atomically' }),
-  ).toBeVisible();
-  await page.getByRole('button', { name: 'Copy code block 1' }).click();
-  await expect(page.getByRole('status')).toHaveText('Code copied.');
+  const rows = page.locator('.article-list > li');
+  await expect(rows).toHaveCount(articles.length);
+  const first = rows.first();
+  const title = first.locator('a.article-row');
+  await expect(title).toHaveAttribute('href', articles[0]!.url);
+  await expect(title).toHaveAttribute('target', '_blank');
+  await expect(title).toHaveAttribute('rel', 'noopener noreferrer');
+  await expect(first.locator('.article-number')).toHaveText('01');
+  await expect(first.locator('.article-metadata')).toContainText(
+    articles[0]!.category,
+  );
+  await expect(first.locator('time')).toHaveText(
+    /^(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC) \d{2}, \d{4}$/,
+  );
+  await expect(first.getByText(/\d+ MIN READ/)).toBeVisible();
+  await expect(first.locator('.article-arrow')).toBeVisible();
+  await expect(first.locator('.tags, .article-description')).toHaveCount(0);
   expect(
-    await page.evaluate(() => sessionStorage.getItem('clipboard-test')),
-  ).toContain('CREATE TABLE');
-  await page.getByRole('link', { name: 'Back to blog' }).click();
-  await expect(page).toHaveURL(/\/blog$/);
+    await first.evaluate((row) => getComputedStyle(row).borderTopWidth),
+  ).toBe('1px');
+  expect(
+    await rows
+      .last()
+      .evaluate((row) => getComputedStyle(row).borderBottomWidth),
+  ).toBe('0px');
+
+  await page.goto('/');
+  const homeRows = page.locator('#blog .article-list > li');
+  await expect(homeRows).toHaveCount(Math.min(articles.length, 3));
+  await expect(page.locator('#blog .blog-all-link')).toHaveAttribute(
+    'href',
+    '/blog',
+  );
+  expect(
+    await homeRows
+      .last()
+      .evaluate((row) => getComputedStyle(row).borderBottomWidth),
+  ).toBe('0px');
+  for (const [index, article] of articles.slice(0, 3).entries()) {
+    await expect(homeRows.nth(index).locator('.article-number')).toHaveText(
+      String(index + 1).padStart(2, '0'),
+    );
+    await expect(homeRows.nth(index).locator('a.article-row')).toHaveAttribute(
+      'href',
+      article.url,
+    );
+  }
   expect((await request.get('/blog/draft-article')).status()).toBe(404);
+});
+
+test('legacy article detail routes are no longer generated', async ({
+  request,
+}) => {
+  for (const slug of [
+    'idempotent-write-apis',
+    'retry-budgets',
+    'postgres-integration-tests',
+  ]) {
+    expect((await request.get('/blog/' + slug)).status()).toBe(404);
+  }
 });
 
 test('résumé offers a real PDF and applies print styles', async ({
@@ -207,12 +257,12 @@ test('contact copies the email and suppresses unconfigured socials', async ({
   await expect(contact.getByRole('status')).toContainText('Could not copy');
 });
 
-test('all representative viewport widths keep the homepage, article and résumé within the viewport', async ({
+test('all representative viewport widths keep the homepage, Medium blog and résumé within the viewport', async ({
   page,
 }) => {
   for (const width of [320, 375, 390, 768, 1024, 1280, 1440, 1920, 2560]) {
     await page.setViewportSize({ width, height: 850 });
-    for (const path of ['/', '/blog/idempotent-write-apis', '/resume']) {
+    for (const path of ['/', '/blog', '/resume']) {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       const dimensions = await page.evaluate(async () => {
@@ -249,9 +299,6 @@ test('static routes, linked resources, noindex and browser errors', async ({
     '/projects/queue-relay',
     '/projects/ledger-lab',
     '/projects/telemetry-bridge',
-    '/blog/idempotent-write-apis',
-    '/blog/retry-budgets',
-    '/blog/postgres-integration-tests',
   ];
   const links = new Set<string>();
   const titles = new Set<string>();
@@ -303,7 +350,6 @@ test('axe WCAG AA checks on core pages', async ({ page }) => {
     '/projects',
     '/projects/queue-relay',
     '/blog',
-    '/blog/idempotent-write-apis',
     '/resume',
     '/privacy',
     '/404.html',

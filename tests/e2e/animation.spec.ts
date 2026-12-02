@@ -162,11 +162,7 @@ test('a failure while measuring the artwork leaves the homepage usable', async (
 test('reduced motion, deep links, and script failures leave content available', async ({
   page,
 }) => {
-  for (const route of [
-    '/projects/queue-relay',
-    '/blog/idempotent-write-apis',
-    '/resume',
-  ]) {
+  for (const route of ['/projects/queue-relay', '/blog', '/resume']) {
     await page.goto(route);
     await expect(page.locator('[data-intro]')).toHaveCount(0);
   }

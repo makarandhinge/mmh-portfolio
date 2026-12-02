@@ -14,9 +14,10 @@ import {
 } from '../data/portfolio';
 import { webUrl } from '../data/site';
 import { published } from '../lib/content';
+import { getMediumArticles } from '../lib/medium';
 const [projects, articles] = await Promise.all([
   published('projects'),
-  published('blog'),
+  getMediumArticles(),
 ]);
 const featured = projects.filter(({ data }) => data.featured).slice(0, 4);
 const structured: Record<string, unknown>[] = [
@@ -150,10 +151,10 @@ if (!profile.demo) {
     </a>
   </Section>
   <Section id="blog" number="05" title="Technical Blogs" class="full-section">
-    <ArticleList entries={articles.slice(0, 3)} />
-    <a class="button section-action" href="/blog">
-      View All Articles
+    <a slot="heading-action" class="button blog-all-link" href="/blog">
+      All Articles
     </a>
+    <ArticleList entries={articles.slice(0, 3)} />
   </Section>
   <Section id="education" number="06" title="Education">
     {profile.demo && <p class="eyebrow demo-label">Sample education</p>}

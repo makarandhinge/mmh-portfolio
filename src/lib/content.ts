@@ -12,11 +12,13 @@ export async function published<C extends CollectionKey>(collection: C) {
   );
 }
 
-export function related<
-  T extends CollectionEntry<'blog'> | CollectionEntry<'projects'>,
->(entries: T[], current: T, topics: (entry: T) => string[]) {
+export function related(
+  entries: CollectionEntry<'projects'>[],
+  current: CollectionEntry<'projects'>,
+  topics: (entry: CollectionEntry<'projects'>) => string[],
+) {
   const terms = new Set(topics(current));
-  const score = (entry: T) =>
+  const score = (entry: CollectionEntry<'projects'>) =>
     topics(entry).filter((term) => terms.has(term)).length;
   return entries
     .filter(({ id }) => id !== current.id)

@@ -1,30 +1,61 @@
 ---
-import type { CollectionEntry } from 'astro:content';
-import { formatDate, readingTime } from '../lib/content';
-import Tags from './Tags.astro';
+import type { MediumArticle } from '../lib/medium';
 interface Props {
-  entries: CollectionEntry<'blog'>[];
+  entries: MediumArticle[];
 }
 const { entries } = Astro.props;
+const dateFormatter = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: '2-digit',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
 ---
 
 <ul class="article-list">
-  {entries.map(({ id, data, body }) => (
+  {entries.map((article, index) => (
     <li data-reveal>
-      <div class="eyebrow article-date">
-        <time datetime={data.published.toISOString()}>
-          {formatDate(data.published)}
-        </time>
-        <span>{readingTime(body)} min read</span>
-      </div>
-      <div>
-        <p class="eyebrow">{data.demo && 'Demonstration article'}</p>
-        <h3>
-          <a href={'/blog/' + id}>{data.title}</a>
-        </h3>
-        <p>{data.summary}</p>
-        <Tags items={data.tags} />
-      </div>
+      <a
+        class="article-row"
+        href={article.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-external="medium_article"
+      >
+        <span class="article-number" aria-hidden="true">
+          {String(index + 1).padStart(2, '0')}
+        </span>
+        <div class="article-content">
+          <span class="eyebrow article-metadata">
+            <span>{article.category}</span>
+            <span>{article.readingMinutes} MIN READ</span>
+          </span>
+          <h3>{article.title}</h3>
+          {article.publishedAt ? (
+            <time class="eyebrow article-date" datetime={article.publishedAt}>
+              {dateFormatter
+                .format(new Date(article.publishedAt))
+                .toUpperCase()}
+            </time>
+          ) : (
+            <span class="eyebrow article-date">Date unavailable</span>
+          )}
+        </div>
+        <span class="article-arrow" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M7 17 17 7M7 7h10v10" />
+          </svg>
+        </span>
+      </a>
     </li>
   ))}
 </ul>

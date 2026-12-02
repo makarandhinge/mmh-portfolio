@@ -3,31 +3,23 @@ import { render, type CollectionEntry } from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import Tags from '../components/Tags.astro';
-import { formatDate, published, readingTime, related } from '../lib/content';
-type Entry = CollectionEntry<'projects'> | CollectionEntry<'blog'>;
+import { formatDate, published, related } from '../lib/content';
 interface Props {
-  entry: Entry;
+  entry: CollectionEntry<'projects'>;
 }
 const { entry } = Astro.props;
-const article = entry.collection === 'blog' ? entry : undefined;
-const project = entry.collection === 'projects' ? entry : undefined;
 const { data } = entry;
 const { Content, headings } = await render(entry);
 const toc = headings.filter(({ depth }) => depth === 2 || depth === 3);
 const showToc = toc.filter(({ depth }) => depth === 2).length >= 3;
-const folder = '/' + entry.collection;
-const group = article ? 'Blog' : 'Projects';
-const topics = project?.data.technologies ?? article?.data.tags ?? [];
+const folder = '/projects';
+const topics = data.technologies;
 const date = data.published.toISOString();
-const suggestions = article
-  ? related(await published('blog'), article, ({ data }) => data.tags)
-  : project
-    ? related(
-        await published('projects'),
-        project,
-        ({ data }) => data.technologies,
-      )
-    : [];
+const suggestions = related(
+  await published('projects'),
+  entry,
+  ({ data }) => data.technologies,
+);
 const absolute = (path: string) => new URL(path, Astro.site).href;
 const url = absolute(folder + '/' + entry.id);
 const structured: Record<string, unknown>[] = [
@@ -35,7 +27,7 @@ const structured: Record<string, unknown>[] = [
     '@type': 'BreadcrumbList',
     itemListElement: [
       ['Home', '/'],
-      [group, folder],
+      ['Projects', folder],
       [data.title, folder + '/' + entry.id],
     ].map(([name, path], index) => ({
       '@type': 'ListItem',
@@ -45,14 +37,13 @@ const structured: Record<string, unknown>[] = [
     })),
   },
   {
-    '@type': article ? 'BlogPosting' : 'CreativeWork',
+    '@type': 'CreativeWork',
     headline: data.title,
     description: data.summary,
     url,
     datePublished: date,
-    dateModified: article?.data.updated?.toISOString(),
     keywords: topics,
-    image: project?.data.cover && absolute(project.data.cover.src),
+    image: data.cover && absolute(data.cover.src),
     inLanguage: 'en',
   },
 ];
@@ -61,59 +52,48 @@ const structured: Record<string, unknown>[] = [
 <BaseLayout
   title={data.seo?.title ?? data.title}
   description={data.seo?.description ?? data.summary}
-  kind={article ? 'article' : 'project'}
+  kind="project"
   structured={structured}
   noindex={data.demo}
 >
   <article class="page shell">
-    <Breadcrumbs parent={{ label: group, href: folder }} current={data.title} />
+    <Breadcrumbs
+      parent={{ label: 'Projects', href: folder }}
+      current={data.title}
+    />
     <header class="page-header detail-header">
       <p class="eyebrow">
-        {data.demo &&
-          (article ? 'Demonstration article / ' : 'Demonstration project / ')}
-        {project && project.data.status + ' / '}
+        {data.demo && 'Demonstration project / '}
+        {data.status + ' / '}
         <time datetime={date}>{formatDate(data.published)}</time>
-        {article && ' / ' + readingTime(article.body) + ' min read'}
       </p>
       <h1>{data.title}</h1>
       <p class="lede">{data.summary}</p>
-      {article?.data.updated && (
-        <p>
-          Updated{' '}
-          <time datetime={article.data.updated.toISOString()}>
-            {formatDate(article.data.updated)}
-          </time>
-        </p>
-      )}
       <Tags items={topics} />
-      {project && (project.data.repository || project.data.demoUrl) && (
+      {(data.repository || data.demoUrl) && (
         <div class="actions">
-          {project.data.repository && (
+          {data.repository && (
             <a
               class="button"
-              href={project.data.repository}
+              href={data.repository}
               data-external="project_repository"
             >
               Repository
             </a>
           )}
-          {project.data.demoUrl && (
-            <a
-              class="button"
-              href={project.data.demoUrl}
-              data-external="project_demo"
-            >
+          {data.demoUrl && (
+            <a class="button" href={data.demoUrl} data-external="project_demo">
               Live demo
             </a>
           )}
         </div>
       )}
     </header>
-    {project?.data.cover && (
+    {data.cover && (
       <img
         class="detail-cover"
-        src={project.data.cover.src}
-        alt={project.data.cover.alt}
+        src={data.cover.src}
+        alt={data.cover.alt}
         width="720"
         height="360"
         decoding="async"
@@ -138,7 +118,7 @@ const structured: Record<string, unknown>[] = [
     </div>
     {suggestions.length > 0 && (
       <aside class="related" aria-labelledby="related-title">
-        <h2 id="related-title">Related {article ? 'articles' : 'projects'}</h2>
+        <h2 id="related-title">Related projects</h2>
         <ul>
           {suggestions.map(({ id, data }) => (
             <li>
@@ -149,7 +129,7 @@ const structured: Record<string, unknown>[] = [
       </aside>
     )}
     <a class="back-link section-action" href={folder}>
-      Back to {article ? 'blog' : 'projects'}
+      Back to projects
     </a>
   </article>
 </BaseLayout>

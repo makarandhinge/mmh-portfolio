@@ -1,19 +1,19 @@
 # MMH Portfolio
 
-A lemon-yellow, typography-led portfolio for a backend developer. Astro builds the homepage, project case studies, technical articles and résumé to static files. The initial name, email, work history, qualifications, projects and articles are labeled demonstration content.
+A lemon-yellow, typography-led portfolio for a backend developer. Astro builds the homepage, project case studies and résumé to static files. The Blog section and `/blog` listing use articles from the Medium RSS feed. The initial name, email, work history, qualifications and projects are labeled demonstration content.
 
 ## Stack and structure
 
-Astro and strict TypeScript render the site. Astro Content Collections validate Markdown and MDX, and Shiki highlights code at build time. Tailwind CSS v4 provides the design tokens and layout utilities. GSAP and ScrollTrigger run on the homepage only when motion is appropriate. Optional GA4 loads after consent. Playwright, axe, Lighthouse, ESLint and Prettier cover validation.
+Astro and strict TypeScript render the site. Astro Content Collections validate Markdown and MDX project case studies. The server-side `rss-parser` integration fetches Medium articles during the build. Shiki highlights project code samples at build time. Tailwind CSS v4 provides the design tokens and layout utilities. GSAP and ScrollTrigger run on the homepage only when motion is appropriate. Optional GA4 loads after consent. Playwright, axe, Lighthouse, ESLint and Prettier cover validation.
 
 ```text
 src/
   components/            Navigation, content cards, article lists and section primitives
-  content/               Markdown and MDX project case studies and technical articles
+  content/               Markdown and MDX project case studies
   content.config.ts      Collection loaders and validation schemas
   data/                  Profile, résumé, navigation and site settings
   layouts/               Shared HTML and metadata, project and article layouts
-  lib/                   Published content, related entries, dates and reading time
+  lib/                   Published content, Medium RSS parsing, dates and reading time
   pages/                 Static page routes, sitemap.xml and robots.txt
   scripts/               Navigation, clipboard, motion and consent behavior
   styles/                Tailwind entry point, color and type tokens, print CSS
@@ -56,7 +56,7 @@ In restricted environments, set `ASTRO_TELEMETRY_DISABLED=1` when running Astro 
 
 - `/` has About, Skills, Experience, Projects, Blog, Education, Certifications, Resume and Contact in a single page.
 - `/projects` and `/projects/[slug]` list and render published project case studies.
-- `/blog` and `/blog/[slug]` list and render published articles.
+- `/blog` lists current Medium articles; `/api/medium.json` is the static JSON snapshot used by the deployment.
 - `/resume` has accessible HTML, print controls and a link to `/resume.pdf`.
 - `/privacy` explains browser storage, analytics and consent.
 - `/404.html` is the custom error page served for missing static paths.
@@ -66,12 +66,16 @@ In restricted environments, set `ASTRO_TELEMETRY_DISABLED=1` when running Astro 
 
 1. Edit `src/data/portfolio.ts`. Replace the name, summary, interests and address, and insert public HTTPS profile links for GitHub and LinkedIn. Missing or malformed social URLs are hidden. Update the typed skills, experience, education and certification entries. Order experience newest first. Remove optional fields you do not use and store certification badges under `public/images/`.
 2. Edit the default description, title, navigation or sharing image in `src/data/site.ts` as needed. Use a custom social image or edit the asset generator and rerun it. Fonts use the subset files from Fontsource and ship with their SIL Open Font Licenses in `public/fonts/`. When adding content in another alphabet, add the corresponding font subset or allow the system fallback to render it.
-3. Add or replace entries in `src/content/projects/` and `src/content/blog/`. Use a lowercase kebab-case filename for a stable slug. Keep files directly inside the relevant collection folder. Both collections support Markdown and MDX, and their schema in `src/content.config.ts` validates frontmatter.
-4. Change `demo` to `false` in the profile and each entry you have replaced with verified material. Remove any remaining demonstrations you do not intend to publish. That switch also enables accurate Person and ProfilePage structured data from your profile. Rebuild and regenerate the résumé after editing your data.
+3. Add or replace project entries in `src/content/projects/`. Use a lowercase kebab-case filename for a stable slug and keep files directly in that folder. Markdown and MDX are supported, and `src/content.config.ts` validates frontmatter.
+4. Change `demo` to `false` in the profile and each project you have replaced with verified material. Remove any remaining demonstrations you do not intend to publish. That switch also enables accurate Person and ProfilePage structured data from your profile. Rebuild and regenerate the résumé after editing your data.
 
 A project needs `title`, `summary`, `published`, `status`, and `technologies`. Set `featured: true` for homepage and résumé selection. Optional fields are `cover` with a local `src` and descriptive `alt`, `repository`, `demoUrl`, and `seo` with `title` or `description`. In the body, use level-two headings for the problem, design, implementation, outcomes and lessons. Public links are rendered when configured. Use diagrams with descriptive alternative text.
 
-An article needs `title`, `summary`, `published`, and `tags`. Optional fields are `updated` and `seo`. Use ISO dates and start body headings at level two. Three level-two headings enable a contents list. Fence code with its language and provide descriptive alternatives for images. Related entries are ranked by shared topics. Set `draft: true` in either collection to exclude the entry from every public route, listing, related group, and sitemap.
+## Medium articles
+
+The Blog section on the homepage and `/blog` listing are built from `https://medium.com/feed/@makarandhinge`. `src/lib/medium.ts` fetches and parses that RSS feed during Astro rendering. It normalizes dates, excerpts, categories, tags and reading time. Article links open the original Medium URL in a new tab. The homepage shows the three latest entries; `/blog` shows the full feed. The existing editorial list component and layout styles are shared by both views.
+
+The build also emits `/api/medium.json`, a static JSON snapshot of the same feed, with a one-hour Vercel shared-cache header. Since this project uses static Astro output, the feed is refreshed on the next successful deployment; no browser requests are sent to Medium and no server adapter is added. The parser shares fetched data for one hour within the build process. If Medium is unavailable during a build, the page logs the fetch error and renders an empty article list rather than showing demonstration content. Run `npm run dev` with network access to preview the current feed locally; restart the dev server to clear its in-process cache.
 
 ## Branding and animation
 
@@ -129,7 +133,7 @@ npm run test:e2e
 npm run audit
 ```
 
-Linux CI uses `npx playwright install --with-deps`. If Playwright Firefox reports “Could not find profile folder” on macOS 27, try running the suite with `CFFIXED_USER_HOME` pointing to a fresh temporary directory, or run Firefox on Linux CI. Playwright reports are written under `playwright-report/` and Lighthouse reports under `lighthouse-report/`. The functional tests exercise the shipped demonstration content. Update fixture-specific assertions when replacing those examples. The analytics tests use an isolated static build and a mocked Google script so they send no analytics. The tests cover navigation and fragments, keyboard interactions, media preferences, no JavaScript, nine viewport widths, draft exclusion, reading tools, PDF download, internal links and the browser console. axe runs WCAG AA rule sets across core routes and checks the analytics dialog.
+Linux CI uses `npx playwright install --with-deps`. If Playwright Firefox reports “Could not find profile folder” on macOS 27, try running the suite with `CFFIXED_USER_HOME` pointing to a fresh temporary directory, or run Firefox on Linux CI. Playwright reports are written under `playwright-report/` and Lighthouse reports under `lighthouse-report/`. The functional tests verify the generated Medium feed snapshot, article links and metadata, as well as navigation, keyboard interactions, media preferences, no JavaScript, nine viewport widths, draft exclusion, PDF download, internal links and browser console output. The analytics tests use an isolated static build and a mocked Google script so they send no analytics. axe runs WCAG AA rule sets across core routes and checks the analytics dialog.
 
 The layout uses labeled landmarks, keyboard focus rings, native menu disclosure and dialog semantics, polite copy feedback, and contrast-checked token pairs. Automated checks cover a subset of WCAG requirements. For real content, review heading structure, link text, alternative text, keyboard flow and screen-reader behavior again. The local Lighthouse audit tests the first-visit homepage, direct homepage without the intro, a code-heavy article, and desktop. A preview audit on an intentionally noindexed site can lose SEO points for crawlability.
 

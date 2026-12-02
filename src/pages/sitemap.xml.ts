@@ -3,10 +3,7 @@ import { published } from '../lib/content';
 import { indexing } from '../data/site';
 
 export const GET: APIRoute = async ({ site }) => {
-  const [projects, articles] = await Promise.all([
-    published('projects'),
-    published('blog'),
-  ]);
+  const projects = await published('projects');
   const paths = [
     '/',
     '/projects',
@@ -16,7 +13,6 @@ export const GET: APIRoute = async ({ site }) => {
     ...projects
       .filter(({ data }) => !data.demo)
       .map(({ id }) => '/projects/' + id),
-    ...articles.filter(({ data }) => !data.demo).map(({ id }) => '/blog/' + id),
   ];
   const entries = indexing
     ? paths

@@ -192,6 +192,6 @@ test('the pill aligns after fonts and resize, follows deep links, and respects r
   await expect(page.locator(active)).toHaveText('Projects');
   await expectAligned(page);
   await page.goto('/resume');
-  await expect(page.locator(active)).toHaveText('Résumé');
+  await expect(page.locator(active)).toHaveText('Resume');
   await expectAligned(page);
 });

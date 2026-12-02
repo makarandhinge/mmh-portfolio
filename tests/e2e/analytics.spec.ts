@@ -71,7 +71,7 @@ test('opt-in analytics records one view per document and honors withdrawal', asy
       Reflect.get(window, 'ga-disable-G-PORTFOLIOTEST'),
     ),
   ).toBe(true);
-  await page.getByRole('link', { name: 'Résumé', exact: true }).click();
+  await page.getByRole('link', { name: 'Resume', exact: true }).click();
   await expect(
     page.getByRole('heading', { name: 'Professional Summary' }),
   ).toBeVisible();

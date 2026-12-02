@@ -9,6 +9,11 @@ export const changelog: ChangelogEntry[] = [
     changes: [
       'Updated the Resume button label and styling.',
       'Added the Changelog page and shortcut.',
+      'Replaced demonstration blog posts with articles fetched from the Medium RSS feed.',
+      'Added publication dates, categories, reading-time estimates, and a cached static article feed endpoint.',
+      'Redesigned homepage and blog listings as numbered editorial rows with circular arrow links.',
+      'Limited the homepage to the three newest articles and moved the All Articles link beside its section heading.',
+      'Kept separators between article rows and removed the trailing divider after the final row.',
     ],
   },
   {

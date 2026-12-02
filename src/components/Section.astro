@@ -18,6 +18,7 @@ const { id, number, title, class: className } = Astro.props;
       {number} /
     </span>
     <h2 id={id + '-title'}>{title}</h2>
+    <slot name="heading-action" />
   </div>
   <div class="section-content">
     <slot />

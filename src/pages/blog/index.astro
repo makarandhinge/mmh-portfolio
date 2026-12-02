@@ -2,8 +2,8 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import ArticleList from '../../components/ArticleList.astro';
-import { published } from '../../lib/content';
-const articles = await published('blog');
+import { getMediumArticles } from '../../lib/medium';
+const articles = await getMediumArticles();
 const description =
   'Technical notes on backend design, testing, and the trade-offs that shape production systems.';
 ---
