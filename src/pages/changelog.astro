@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { changelog } from '../data/changelog';
+
+const entries = [...changelog].sort((a, b) => b.date.localeCompare(a.date));
+const dateLabel = (date: string) =>
+  new Intl.DateTimeFormat('en-GB', {
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(date + 'T00:00:00Z'));
+---
+
+<BaseLayout
+  title="Changelog"
+  description="A dated record of updates to the MMH portfolio."
+>
+  <section class="page shell changelog-page" aria-labelledby="changelog-title">
+    <header class="page-header">
+      <h1 id="changelog-title">Changelog.</h1>
+      <a class="back-link" href="/">
+        ← Back to home
+      </a>
+    </header>
+    <div class="changelog-groups">
+      {entries.map(({ date, changes }) => (
+        <section class="changelog-group" aria-labelledby={`date-${date}`}>
+          <h2 id={`date-${date}`}>{dateLabel(date)}</h2>
+          <ul>
+            {changes.map((change) => (
+              <li>{change}</li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import Navigation from '../components/Navigation.astro';
+import ChangelogLink from '../components/ChangelogLink.astro';
 import { analyticsId, indexing, site } from '../data/site';
 import mono from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url';
 import inter from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
@@ -93,6 +94,7 @@ const socialImage = new URL(image || site.socialImage, Astro.site);
   </head>
   <body data-page={kind}>
     <Navigation />
+    <ChangelogLink />
     <main id="main" tabindex="-1">
       <slot />
     </main>

@@ -11,6 +11,7 @@ export const GET: APIRoute = async ({ site }) => {
     '/',
     '/projects',
     '/blog',
+    '/changelog',
     '/resume',
     ...projects
       .filter(({ data }) => !data.demo)
