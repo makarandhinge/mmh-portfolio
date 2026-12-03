@@ -1,0 +1,95 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import ProjectCard from './ProjectCard.astro';
+
+interface Props {
+  entries: CollectionEntry<'projects'>[];
+}
+
+const { entries } = Astro.props;
+---
+
+{entries.length > 0 && (
+  <div
+    class:list={[
+      'project-carousel',
+      entries.length < 2 && 'project-carousel--single',
+    ]}
+    data-project-carousel
+    role="region"
+    aria-label="Featured projects"
+  >
+    <button
+      class="project-carousel-control"
+      type="button"
+      aria-label="Previous project"
+      aria-controls="featured-project-track"
+      data-project-previous
+      hidden={entries.length < 2}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M19 12H5m7-7-7 7 7 7" />
+      </svg>
+    </button>
+    <div class="project-carousel-viewport" data-project-viewport>
+      <div
+        class="project-carousel-track"
+        id="featured-project-track"
+        data-project-track
+      >
+        {entries.map((entry, index) => (
+          <div
+            class="project-carousel-slide"
+            data-project-slide
+            role="group"
+            aria-roledescription="slide"
+            aria-label={`${index + 1} of ${entries.length}: ${entry.data.title}`}
+            aria-hidden={index === 0 ? undefined : 'true'}
+            hidden={index !== 0}
+            inert={index !== 0}
+          >
+            <ProjectCard entry={entry} repositoryButton />
+          </div>
+        ))}
+      </div>
+    </div>
+    <button
+      class="project-carousel-control"
+      type="button"
+      aria-label="Next project"
+      aria-controls="featured-project-track"
+      data-project-next
+      hidden={entries.length < 2}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 12h14m-7-7 7 7-7 7" />
+      </svg>
+    </button>
+    <div
+      class="project-carousel-pagination"
+      role="group"
+      aria-label="Choose a featured project"
+      data-project-pagination
+      hidden={entries.length < 2}
+    >
+      {entries.map((entry, index) => (
+        <button
+          class="project-carousel-page"
+          type="button"
+          aria-label={`Show ${entry.data.title}`}
+          aria-current={index === 0 ? 'true' : undefined}
+          data-project-page={index}
+        >
+          <span aria-hidden="true"></span>
+        </button>
+      ))}
+    </div>
+    <p class="sr-only" data-project-status aria-live="polite">
+      Project 1 of {entries.length}: {entries[0]?.data.title}
+    </p>
+  </div>
+)}
+
+<script>
+  import '../scripts/project-carousel';
+</script>

@@ -3,8 +3,10 @@ import type { CollectionEntry } from 'astro:content';
 import Tags from './Tags.astro';
 interface Props {
   entry: CollectionEntry<'projects'>;
+  repositoryButton?: boolean;
 }
-const { id, data } = Astro.props.entry;
+const { entry, repositoryButton = false } = Astro.props;
+const { id, data } = entry;
 ---
 
 <article class="project-card" data-reveal>
@@ -32,9 +34,9 @@ const { id, data } = Astro.props.entry;
     </h3>
     <p>{data.summary}</p>
     <Tags items={data.technologies} />
-    {(data.repository || data.demoUrl) && (
+    {(data.demoUrl || (data.repository && !repositoryButton)) && (
       <div class="actions">
-        {data.repository && (
+        {data.repository && !repositoryButton && (
           <a href={data.repository} data-external="project_repository">
             Repository
           </a>
@@ -45,6 +47,32 @@ const { id, data } = Astro.props.entry;
           </a>
         )}
       </div>
+    )}
+    {repositoryButton && data.repository && (
+      <a
+        class="project-repository-button"
+        href={data.repository}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-external="project_repository"
+        aria-label={`Open ${data.title} GitHub repository in a new tab`}
+      >
+        <svg
+          class="repository-github-icon"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <path d="M12 .297a12 12 0 0 0-3.793 23.384c.6.111.82-.261.82-.577v-2.234c-3.338.726-4.043-1.416-4.043-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.09-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.835 2.807 1.305 3.492.998.108-.776.419-1.305.762-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.469-2.381 1.236-3.221-.124-.303-.536-1.523.117-3.176 0 0 1.008-.322 3.301 1.23a11.5 11.5 0 0 1 6.006 0c2.293-1.552 3.297-1.23 3.297-1.23.655 1.653.243 2.873.12 3.176.77.84 1.233 1.912 1.233 3.22 0 4.61-2.807 5.626-5.479 5.92.43.372.823 1.102.823 2.222v3.293c0 .319.216.694.825.576A12 12 0 0 0 12 .297" />
+        </svg>
+        <span>GitHub Repository</span>
+        <svg
+          class="repository-external-icon"
+          viewBox="0 0 16 16"
+          aria-hidden="true"
+        >
+          <path d="M5 11 11 5M5.5 5H11v5.5" />
+        </svg>
+      </a>
     )}
   </div>
 </article>

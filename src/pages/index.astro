@@ -4,7 +4,7 @@ import WelcomeIntro from '../components/WelcomeIntro.astro';
 import Section from '../components/Section.astro';
 import Tags from '../components/Tags.astro';
 import ArticleList from '../components/ArticleList.astro';
-import ProjectCard from '../components/ProjectCard.astro';
+import ProjectCarousel from '../components/ProjectCarousel.astro';
 import {
   profile,
   skills,
@@ -19,7 +19,7 @@ const [projects, articles] = await Promise.all([
   published('projects'),
   getMediumArticles(),
 ]);
-const featured = projects.filter(({ data }) => data.featured).slice(0, 4);
+const featured = projects.filter(({ data }) => data.featured);
 const institutionName = (institution: string, location: string) => {
   const suffix = ', ' + location;
   return institution.endsWith(suffix)
@@ -139,11 +139,7 @@ if (!profile.demo) {
     </ol>
   </Section>
   <Section id="projects" number="04" title="Projects" class="full-section">
-    <div class="project-grid">
-      {featured.map((entry) => (
-        <ProjectCard entry={entry} />
-      ))}
-    </div>
+    <ProjectCarousel entries={featured} />
     <a class="button section-action" href="/projects">
       View All Projects
     </a>

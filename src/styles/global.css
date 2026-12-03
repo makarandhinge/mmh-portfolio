@@ -647,6 +647,205 @@ p {
   position: relative;
   text-decoration: underline;
 }
+.project-carousel {
+  --carousel-control-size: clamp(2.75rem, 5vw, 4rem);
+
+  display: grid;
+  grid-template-columns:
+    var(--carousel-control-size)
+    minmax(0, 1fr)
+    var(--carousel-control-size);
+  align-items: center;
+  column-gap: clamp(0.35rem, 1.5vw, 1.25rem);
+  width: 100%;
+}
+#projects.section.full-section {
+  gap: clamp(1rem, 2vw, 1.75rem);
+  padding-block: clamp(2rem, 4vw, 3.25rem);
+}
+.project-carousel--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+.project-carousel-viewport {
+  min-width: 0;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+.project-carousel-track {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  will-change: transform;
+}
+.project-carousel-slide {
+  display: flex;
+  flex: 0 0 100%;
+  min-width: 0;
+  justify-content: center;
+}
+.project-carousel-slide[hidden] {
+  display: none;
+}
+#projects .project-carousel .project-card {
+  width: 100%;
+  max-width: 62.5rem;
+  height: 100%;
+}
+#projects .project-carousel .project-art {
+  aspect-ratio: 2.5;
+}
+#projects .project-carousel .project-art img {
+  object-position: center;
+}
+#projects .project-carousel .project-copy {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: clamp(0.85rem, 1.8vw, 1.4rem);
+}
+#projects .project-carousel .project-copy > :is(.eyebrow, h3, p) {
+  margin: 0;
+}
+#projects .project-carousel .project-repository-button {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-end;
+  gap: 0.5rem;
+  max-width: 100%;
+  min-height: 44px;
+  margin-top: auto;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--color-lemon);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-lemon);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.3;
+  text-decoration: none;
+  transition:
+    background-color 225ms ease,
+    border-color 225ms ease,
+    color 225ms ease;
+}
+#projects .project-carousel .project-repository-button:active {
+  border-color: var(--color-lavender);
+  background: var(--color-lavender);
+  color: var(--color-ink);
+}
+#projects .project-carousel .project-repository-button:focus-visible {
+  outline: 2px solid var(--color-lavender);
+  outline-offset: 3px;
+}
+#projects .project-carousel .project-repository-button svg {
+  flex: 0 0 auto;
+  fill: currentColor;
+}
+#projects .project-carousel .repository-github-icon {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+#projects
+  .project-carousel
+  .project-repository-button
+  .repository-external-icon {
+  width: 0.9rem;
+  height: 0.9rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+@media (hover: hover) and (pointer: fine) {
+  #projects .project-carousel .project-repository-button:hover {
+    border-color: var(--color-lavender);
+    background: var(--color-lavender);
+    color: var(--color-ink);
+  }
+}
+.project-carousel-control {
+  display: grid;
+  width: var(--carousel-control-size);
+  min-width: 44px;
+  min-height: 44px;
+  aspect-ratio: 1;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-ink);
+  color: var(--color-lemon);
+  cursor: pointer;
+  transition:
+    background-color 225ms ease,
+    color 225ms ease;
+}
+.project-carousel-control svg {
+  width: clamp(1.25rem, 2vw, 1.75rem);
+  height: clamp(1.25rem, 2vw, 1.75rem);
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+.project-carousel-control:active {
+  background: var(--color-lavender);
+  color: var(--color-ink);
+}
+.project-carousel-control:focus-visible,
+.project-carousel-page:focus-visible {
+  outline: 2px solid var(--color-lavender);
+  outline-offset: 4px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .project-carousel-control:hover {
+    background: var(--color-lavender);
+    color: var(--color-ink);
+  }
+}
+.project-carousel-pagination {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-top: 0.65rem;
+}
+.project-carousel-page {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.project-carousel-page span {
+  width: 0.62rem;
+  height: 0.62rem;
+  border: 1px solid var(--color-ink);
+  border-radius: 50%;
+  background: transparent;
+  transition:
+    border-color 220ms ease,
+    background-color 220ms ease;
+}
+.project-carousel-page[aria-current='true'] span {
+  border-color: var(--color-lavender);
+  background: var(--color-lavender);
+}
+.project-carousel [hidden] {
+  display: none;
+}
+#projects .section-action {
+  margin-top: 0.65rem;
+}
 .article-list {
   list-style: none;
   padding: 0;
@@ -1249,6 +1448,17 @@ p {
   }
 }
 @media (max-width: 560px) {
+  .project-carousel {
+    --carousel-control-size: 2.75rem;
+
+    column-gap: 0.3rem;
+  }
+  #projects .project-carousel .project-repository-button {
+    gap: 0.35rem;
+    padding-inline: 0.65rem;
+    font-size: 0.7rem;
+    white-space: normal;
+  }
   .project-grid,
   .about-grid,
   .credentials-grid {

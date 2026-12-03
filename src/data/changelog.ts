@@ -8,6 +8,9 @@ export const changelog: ChangelogEntry[] = [
     date: '2026-12-03',
     changes: [
       'Added a reusable project skeleton template and documented project fields, visibility, images, and publishing workflows.',
+      'Replaced the homepage project grid with a responsive featured-project carousel with manual controls, swipe navigation, and pagination.',
+      'Added a repository action that reads each featured project’s configured repository URL.',
+      'Removed the unused draft fixture and Telemetry Bridge demonstration project, and expanded education location details.',
     ],
   },
   {

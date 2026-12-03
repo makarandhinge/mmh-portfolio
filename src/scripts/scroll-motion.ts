@@ -48,7 +48,9 @@ function setup() {
           },
         );
 
-      const covers = gsap.utils.toArray<HTMLImageElement>('.project-art img');
+      const covers = gsap.utils
+        .toArray<HTMLImageElement>('.project-art img')
+        .filter((cover) => !cover.closest('.project-carousel'));
       for (const cover of covers) {
         gsap.fromTo(
           cover,

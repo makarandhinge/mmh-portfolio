@@ -211,7 +211,7 @@ test('core pages and mobile links work without JavaScript', async ({
     await expect(page).toHaveURL(/#projects$/);
     await page.getByText('Menu', { exact: true }).click();
     await page.getByRole('link', { name: 'View All Projects' }).click();
-    await expect(page.locator('.project-card')).toHaveCount(3);
+    await expect(page.locator('.project-card')).toHaveCount(2);
   } finally {
     await context.close();
   }

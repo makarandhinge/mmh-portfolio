@@ -113,9 +113,14 @@ test('projects are published selectively and missing optional links are hidden',
   request,
 }) => {
   await page.goto('/#projects');
-  await expect(page.locator('#projects .project-card')).toHaveCount(2);
+  await expect(
+    page.locator('#projects [data-project-slide]:not([data-project-clone])'),
+  ).toHaveCount(2);
+  await expect(
+    page.locator('#projects [data-project-slide]:not([aria-hidden="true"])'),
+  ).toHaveCount(1);
   await page.getByRole('link', { name: 'View All Projects' }).click();
-  await expect(page.locator('.project-card')).toHaveCount(3);
+  await expect(page.locator('.project-card')).toHaveCount(2);
   await page.getByRole('link', { name: 'Queue Relay', exact: true }).click();
   await expect(
     page.getByRole('heading', { name: 'Queue Relay', level: 1 }),
@@ -134,6 +139,90 @@ test('projects are published selectively and missing optional links are hidden',
   const missing = await request.get('/projects/draft-project');
   expect(missing.status()).toBe(404);
   expect(await missing.text()).toContain('Page not found.');
+});
+
+test('featured project carousel wraps, paginates, and stays keyboard operable', async ({
+  page,
+}) => {
+  await page.goto('/#projects');
+  const carousel = page.getByRole('region', { name: 'Featured projects' });
+  const previous = carousel.getByRole('button', { name: 'Previous project' });
+  const next = carousel.getByRole('button', { name: 'Next project' });
+  const slides = carousel.locator('[data-project-slide]');
+  const activeSlide = () =>
+    carousel.locator('[data-project-slide]:not([aria-hidden="true"])');
+
+  await expect(slides).toHaveCount(4); // Two data slides plus the loop clones.
+  await expect(activeSlide()).toHaveCount(1);
+  await expect(activeSlide()).toContainText('Queue Relay');
+  await expect(carousel.locator('[data-project-page]')).toHaveCount(2);
+  await expect(carousel.locator('.project-repository-button')).toHaveCount(0);
+  const cardBox = await activeSlide().locator('.project-card').boundingBox();
+  expect(cardBox?.width).toBeLessThanOrEqual(1000);
+  await expect(activeSlide().locator('.project-art')).toHaveCSS(
+    'aspect-ratio',
+    '2.5 / 1',
+  );
+  await expect(next).toHaveCSS('width', '64px');
+  await expect(next.locator('svg')).toHaveCSS('width', '28px');
+  await expect(next).toHaveCSS('background-color', 'rgb(23, 23, 23)');
+  await expect(previous).toHaveCSS('color', 'rgb(255, 242, 26)');
+  await next.hover();
+  await expect(next).toHaveCSS('background-color', 'rgb(166, 104, 255)');
+  await expect(next).toHaveCSS('color', 'rgb(23, 23, 23)');
+  await page.mouse.move(0, 0);
+  await expect(next).toHaveCSS('background-color', 'rgb(23, 23, 23)');
+
+  await next.click();
+  await expect(activeSlide()).toContainText('Ledger Lab');
+  await expect(
+    carousel.locator('[data-project-page][aria-current="true"]'),
+  ).toHaveAttribute('aria-label', 'Show Ledger Lab');
+  await next.click();
+  await expect(activeSlide()).toContainText('Queue Relay');
+  await previous.click();
+  await expect(activeSlide()).toContainText('Ledger Lab');
+  await carousel.getByRole('button', { name: 'Show Queue Relay' }).click();
+  await expect(activeSlide()).toContainText('Queue Relay');
+
+  await next.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(activeSlide()).toContainText('Ledger Lab');
+  await previous.focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(activeSlide()).toContainText('Queue Relay');
+
+  await page.setViewportSize({ width: 375, height: 812 });
+  const viewport = carousel.locator('[data-project-viewport]');
+  await viewport.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    element.dispatchEvent(
+      new PointerEvent('pointerdown', {
+        bubbles: true,
+        pointerId: 1,
+        isPrimary: true,
+        pointerType: 'touch',
+        clientX: rect.right - 40,
+        clientY: rect.top + rect.height / 2,
+      }),
+    );
+    element.dispatchEvent(
+      new PointerEvent('pointerup', {
+        bubbles: true,
+        pointerId: 1,
+        isPrimary: true,
+        pointerType: 'touch',
+        clientX: rect.left + 40,
+        clientY: rect.top + rect.height / 2,
+      }),
+    );
+  });
+  await expect(activeSlide()).toContainText('Ledger Lab');
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBeTruthy();
 });
 
 test('Medium articles use live RSS metadata and safe external links', async ({
@@ -406,7 +495,6 @@ test('static routes, linked resources, noindex and browser errors', async ({
     '/404.html',
     '/projects/queue-relay',
     '/projects/ledger-lab',
-    '/projects/telemetry-bridge',
   ];
   const links = new Set<string>();
   const titles = new Set<string>();

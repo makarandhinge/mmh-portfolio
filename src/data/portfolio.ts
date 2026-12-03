@@ -187,7 +187,7 @@ export const education: Education[] = [
       'Sharad Institute of Technology College of Engineering, Ichalkaranji',
     qualification: 'Bachelor of Technology (B.Tech)',
     field: 'Computer Science and Engineering',
-    location: 'Ichalkaranji',
+    location: 'Ichalkaranji, Maharashtra, India',
     start: '2021',
     end: '2025',
     description:
@@ -197,7 +197,7 @@ export const education: Education[] = [
     institution: 'Shraddha Junior College, Kagal',
     qualification: 'Higher Secondary Certificate (HSC)',
     field: 'Science',
-    location: 'Kagal',
+    location: 'Kagal, Maharashtra, India',
     start: '2019',
     end: '2021',
     description:
