@@ -66,10 +66,38 @@ In restricted environments, set `ASTRO_TELEMETRY_DISABLED=1` when running Astro 
 
 1. Edit `src/data/portfolio.ts`. Replace the name, summary, interests and address, and insert public HTTPS profile links for GitHub and LinkedIn. Missing or malformed social URLs are hidden. Update the typed skills, experience, education and certification entries. Order experience newest first. Remove optional fields you do not use and store certification badges under `public/images/`.
 2. Edit the default description, title, navigation or sharing image in `src/data/site.ts` as needed. Use a custom social image or edit the asset generator and rerun it. Fonts use the subset files from Fontsource and ship with their SIL Open Font Licenses in `public/fonts/`. When adding content in another alphabet, add the corresponding font subset or allow the system fallback to render it.
-3. Add or replace project entries in `src/content/projects/`. Use a lowercase kebab-case filename for a stable slug and keep files directly in that folder. Markdown and MDX are supported, and `src/content.config.ts` validates frontmatter.
+3. Copy [`docs/templates/project-skeleton.md`](docs/templates/project-skeleton.md) to a new lowercase kebab-case `.md` or `.mdx` file directly inside `src/content/projects/`. The template lives outside the collection, so it is not published or turned into a route. Keep an existing filename stable when editing a project because the filename determines its URL slug.
 4. Change `demo` to `false` in the profile and each project you have replaced with verified material. Remove any remaining demonstrations you do not intend to publish. That switch also enables accurate Person and ProfilePage structured data from your profile. Rebuild and regenerate the résumé after editing your data.
 
-A project needs `title`, `summary`, `published`, `status`, and `technologies`. Set `featured: true` for homepage and résumé selection. Optional fields are `cover` with a local `src` and descriptive `alt`, `repository`, `demoUrl`, and `seo` with `title` or `description`. In the body, use level-two headings for the problem, design, implementation, outcomes and lessons. Public links are rendered when configured. Use diagrams with descriptive alternative text.
+### Project content
+
+The project collection is defined and validated in `src/content.config.ts`. Both Markdown (`.md`) and MDX (`.mdx`) files are supported. Each file’s frontmatter supplies card and page metadata; its Markdown body supplies the case study. The copy-ready template at `docs/templates/project-skeleton.md` includes every schema field and the standard case study headings.
+
+| Field          | Requirement                   | Meaning and behavior                                                                                                                                                |
+| -------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`        | Required                      | Project name used in cards and page headings.                                                                                                                       |
+| `summary`      | Required                      | Short project summary used in listings and metadata.                                                                                                                |
+| `published`    | Required                      | Date in `YYYY-MM-DD` format; published projects are ordered newest first.                                                                                           |
+| `status`       | Required                      | Free-text status such as `Prototype`, `In progress`, or `Complete`.                                                                                                 |
+| `technologies` | Required                      | List of at least one technology label.                                                                                                                              |
+| `featured`     | Optional; defaults to `false` | `true` adds a published project to the homepage carousel. It remains on `/projects` either way.                                                                     |
+| `draft`        | Optional; defaults to `false` | `true` hides the project from the homepage, `/projects`, detail routes, and sitemap regardless of `featured`.                                                       |
+| `demo`         | Optional; defaults to `true`  | Marks content as demonstration material. Set to `false` only for verified real work.                                                                                |
+| `cover`        | Optional                      | Artwork object with `src` and descriptive `alt`. `src` must use `/images/<lowercase-kebab-case>.<extension>`; allowed extensions are SVG, WebP, AVIF, PNG, and JPG. |
+| `repository`   | Optional                      | Public HTTP(S) repository URL. The homepage carousel shows its GitHub Repository button only when this URL exists.                                                  |
+| `demoUrl`      | Optional                      | Public HTTP(S) live demo URL. The link is omitted when absent.                                                                                                      |
+| `seo`          | Optional                      | Page-specific `title` and/or `description`; either nested value may be omitted.                                                                                     |
+
+### Add, publish, hide, or remove a project
+
+1. Copy `docs/templates/project-skeleton.md` into `src/content/projects/`, name it with a lowercase kebab-case slug such as `order-router.md`, then replace the example frontmatter and case study prompts. The filename becomes `/projects/order-router`.
+2. To add a cover, put the actual image in `public/images/` and set `cover.src` to its root-relative path, for example `/images/order-router.webp`. Use an allowed extension (`svg`, `webp`, `avif`, `png`, or `jpg`), a lowercase kebab-case filename, and useful alternative text. Artwork should be optimized for the existing wide project illustration area; use a landscape image near a 2.5:1 ratio to minimize cropping. The existing SVG samples are 720×360 and are centered without stretching.
+3. Add `repository: https://github.com/account/repository` only for a real public repository. Add `demoUrl` only for a working public demo. Both accept HTTP or HTTPS URLs; unavailable links should be omitted rather than filled with placeholders.
+4. Set `featured: true` to show the project in the homepage carousel. Set it to `false` or omit it to keep the project only on `/projects`. The carousel and its pagination are generated from the published featured projects; no separate count or visibility field is needed.
+5. Set `draft: true` to hide the project everywhere while preparing it. To publish it, set `draft: false` or remove the field, then rebuild/deploy. A draft stays hidden even if `featured: true`.
+6. To remove a project, delete its Markdown/MDX entry. Remove an image from `public/images/` only if no other content refers to it. Removing or renaming an already published file also removes or changes its generated URL.
+
+All published projects appear on `/projects` in descending publication-date order. Only published entries with `featured: true` appear in the homepage carousel. Zero featured entries omit the carousel; one featured entry displays without arrows or pagination; multiple entries receive generated navigation and indicators.
 
 ## Medium articles
 
