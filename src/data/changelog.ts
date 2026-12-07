@@ -5,6 +5,12 @@ type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    date: '2026-12-07',
+    changes: [
+      'Changed homepage certification entry dividers to Electric Lavender.',
+    ],
+  },
+  {
     date: '2026-12-03',
     changes: [
       'Added a reusable project skeleton template and documented project fields, visibility, images, and publishing workflows.',

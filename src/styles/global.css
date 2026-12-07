@@ -543,6 +543,9 @@ p {
   border-top: 1px solid var(--color-line);
   padding-top: 0.9rem;
 }
+#certifications .record {
+  border-top-color: var(--color-lavender);
+}
 .record p + p {
   margin-top: 0.35rem;
 }
