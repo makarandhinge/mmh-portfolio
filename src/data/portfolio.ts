@@ -207,13 +207,8 @@ export const education: Education[] = [
 
 export const certifications: Certification[] = [
   {
-    name: '[Certification Name]',
-    issuer: '[Issuing Organization]',
-    issued: '[Issue date]',
-  },
-  {
-    name: '[Second Certification]',
-    issuer: '[Issuing Organization]',
-    issued: '[Issue date]',
+    name: 'Google Summer of Code 2026 – Apache Software Foundation',
+    issuer: 'Google',
+    issued: 'August 2026',
   },
 ];

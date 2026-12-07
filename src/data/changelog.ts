@@ -8,6 +8,7 @@ export const changelog: ChangelogEntry[] = [
     date: '2026-12-07',
     changes: [
       'Changed homepage certification entry dividers to Electric Lavender.',
+      'Added Google Summer of Code 2026 certification information.',
     ],
   },
   {
