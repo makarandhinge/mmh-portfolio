@@ -154,6 +154,7 @@ p {
   z-index: 1;
 }
 .skip:focus {
+  top: calc(100% + 1rem);
   transform: none;
 }
 .nav-pill {
@@ -204,8 +205,7 @@ p {
   align-items: center;
   gap: 0.1rem;
 }
-.nav-desktop a,
-.nav-resume {
+.nav-desktop a {
   padding: 0 0.7rem;
   font-size: 0.875rem;
 }
@@ -213,19 +213,11 @@ p {
   background: var(--color-lavender);
   color: var(--color-ink);
 }
-.nav-pill[data-indicator-ready] :is(.nav-desktop a, .nav-resume) {
+.nav-pill[data-indicator-ready] .nav-desktop a {
   transition: color 0.24s ease;
 }
-.nav-pill[data-indicator-ready] :is(.nav-desktop a, .nav-resume)[aria-current] {
+.nav-pill[data-indicator-ready] .nav-desktop a[aria-current] {
   background: transparent;
-}
-.nav-pill .nav-resume,
-.nav-pill .nav-resume:hover,
-.nav-pill .nav-resume[aria-current],
-.nav-pill[data-indicator-ready] .nav-resume[aria-current] {
-  background: var(--color-lemon);
-  color: var(--color-ink);
-  border: 0;
 }
 .nav-mobile {
   display: none;
@@ -261,6 +253,43 @@ p {
 .nav-mobile a {
   width: 100%;
   padding-inline: 0.85rem;
+}
+.resume-shortcut {
+  position: fixed;
+  z-index: 11;
+  top: calc(clamp(0.75rem, 2.5vw, 1.5rem) + 0.35rem - 14px);
+  left: calc(var(--gutter) - 14px);
+  display: grid;
+  width: 72px;
+  height: 72px;
+  place-items: center;
+  color: var(--color-ink);
+  pointer-events: auto;
+}
+.resume-shortcut svg {
+  display: block;
+  width: 68px;
+  height: 68px;
+  overflow: visible;
+}
+.resume-document-stroke,
+.resume-accent-stroke {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.resume-document-stroke {
+  stroke: currentColor;
+  stroke-width: 2.8;
+}
+.resume-accent-stroke {
+  stroke: var(--color-lavender);
+  stroke-width: 2.6;
+}
+.resume-shortcut:focus-visible {
+  border-radius: 0.35rem;
+  outline-color: var(--color-ink);
+  outline-offset: 2px;
 }
 .changelog-shortcut {
   position: fixed;
@@ -311,23 +340,22 @@ p {
 }
 @media (max-width: 850px) {
   .nav-indicator,
-  .nav-desktop,
-  .nav-pill .nav-resume {
+  .nav-desktop {
     display: none;
   }
   .nav-mobile {
     display: block;
   }
   .nav-pill {
-    width: min(100% - 2 * var(--gutter), 36rem);
+    width: min(100% - 2 * var(--gutter) - 7.25rem, 36rem);
+    margin-inline: auto;
     justify-content: space-between;
   }
 }
 @media (max-width: 740px) {
-  .nav-pill {
-    width: min(100% - 2 * var(--gutter) - 3.5rem, 36rem);
-    margin-left: var(--gutter);
-    margin-right: 0;
+  .resume-shortcut svg {
+    width: 60px;
+    height: 60px;
   }
 }
 

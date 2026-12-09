@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const pill = '[data-nav-indicator]';
-const active = '.nav-desktop a[aria-current], .nav-resume[aria-current]';
+const active = '.nav-desktop a[aria-current]';
 
 async function expectAligned(page: Page) {
   await expect
@@ -98,7 +98,7 @@ test('one pill tracks scrolling, retargets mid-animation, and follows clicks', a
     await expectAligned(page);
   }
 
-  for (const section of ['education', 'certifications', 'resume']) {
+  for (const section of ['education', 'certifications']) {
     await scrollToSection(page, section);
     await expect(page.locator(active)).toHaveText('Blog');
     await expectAligned(page);
@@ -192,6 +192,80 @@ test('the pill aligns after fonts and resize, follows deep links, and respects r
   await expect(page.locator(active)).toHaveText('Projects');
   await expectAligned(page);
   await page.goto('/resume');
-  await expect(page.locator(active)).toHaveText('Resume');
-  await expectAligned(page);
+  const resumeShortcut = page.getByRole('link', { name: 'Resume' });
+  await expect(resumeShortcut).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator(pill)).toBeHidden();
+});
+
+test('Resume shortcut and navigation stay aligned and separated at every viewport', async ({
+  page,
+}) => {
+  const widths = [320, 375, 390, 768, 850, 851, 1024, 1440, 1920];
+
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const geometry = await page.evaluate(() => {
+      const nav = document.querySelector('.nav-pill')!.getBoundingClientRect();
+      const resume = document
+        .querySelector('.resume-shortcut')!
+        .getBoundingClientRect();
+      const resumeArtwork = document
+        .querySelector('.resume-shortcut svg')!
+        .getBoundingClientRect();
+      const changelog = document
+        .querySelector('.changelog-shortcut')!
+        .getBoundingClientRect();
+      return {
+        navCenter: nav.left + nav.width / 2,
+        navLeft: nav.left,
+        navRight: nav.right,
+        viewportCenter: innerWidth / 2,
+        navTop: nav.top,
+        navHeight: nav.height,
+        resumeRight: resume.right,
+        resumeArtworkRight: resumeArtwork.right,
+        resumeArtworkWidth: resumeArtwork.width,
+        resumeCenter: resume.top + resume.height / 2,
+        changelogLeft: changelog.left,
+        changelogCenter: changelog.top + changelog.height / 2,
+      };
+    });
+    expect(
+      Math.abs(geometry.navCenter - geometry.viewportCenter),
+    ).toBeLessThanOrEqual(1);
+    expect(geometry.resumeRight).toBeLessThanOrEqual(geometry.navLeft);
+    expect(geometry.resumeArtworkRight + 2).toBeLessThanOrEqual(
+      geometry.navLeft,
+    );
+    expect(geometry.resumeArtworkWidth).toBe(width <= 740 ? 60 : 68);
+    expect(geometry.navRight + 4).toBeLessThanOrEqual(geometry.changelogLeft);
+    expect(
+      Math.abs(
+        geometry.resumeCenter - (geometry.navTop + geometry.navHeight / 2),
+      ),
+    ).toBeLessThanOrEqual(1);
+    expect(
+      Math.abs(geometry.resumeCenter - geometry.changelogCenter),
+    ).toBeLessThanOrEqual(1);
+  }
+
+  const skip = page.getByRole('link', { name: 'Skip to content' });
+  await page.keyboard.press('Tab');
+  await expect(skip).toBeFocused();
+  const skipBox = (await skip.boundingBox())!;
+  const resumeBox = (await page.locator('.resume-shortcut').boundingBox())!;
+  const skipTop = skipBox.y;
+  const resumeBottom = resumeBox.y + resumeBox.height;
+  expect(skipTop).toBeGreaterThan(resumeBottom);
+
+  const resume = page.getByRole('link', { name: 'Resume' });
+  await expect(resume).toHaveAttribute('href', '/resume');
+  await resume.focus();
+  await expect(resume).toBeFocused();
+  await page.goto('/resume');
+  await expect(page.getByRole('link', { name: 'Resume' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
 });

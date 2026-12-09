@@ -8,9 +8,7 @@ if (nav && indicator) initialize(nav, indicator);
 
 function initialize(nav: HTMLElement, indicator: HTMLElement) {
   const links = Array.from(
-    nav.querySelectorAll<HTMLAnchorElement>(
-      '[data-section], [data-resume-nav]',
-    ),
+    nav.querySelectorAll<HTMLAnchorElement>('[data-section]'),
   );
   const desktopLinks = links.filter((link) => !link.closest('[data-mobile]'));
   const sections =
@@ -97,9 +95,7 @@ function initialize(nav: HTMLElement, indicator: HTMLElement) {
   }
 
   function sectionFor(id: string) {
-    return id === 'education' || id === 'certifications' || id === 'resume'
-      ? 'blog'
-      : id;
+    return id === 'education' || id === 'certifications' ? 'blog' : id;
   }
 
   let sectionIndex = 0;
@@ -141,7 +137,7 @@ function initialize(nav: HTMLElement, indicator: HTMLElement) {
         active === 'skills',
       );
       for (const link of links) {
-        const section = link.dataset.section ?? 'resume';
+        const section = link.dataset.section;
         if (section === active) link.setAttribute('aria-current', 'location');
         else link.removeAttribute('aria-current');
       }

@@ -5,6 +5,13 @@ type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    date: '2026-12-09',
+    changes: [
+      'Moved Resume out of the navigation pill into an accessible fixed document icon with a larger rounded SVG and visible lavender accents.',
+      'Kept the main navigation independently centered and verified spacing across responsive viewport widths.',
+    ],
+  },
+  {
     date: '2026-12-07',
     changes: [
       'Changed homepage certification entry dividers to Electric Lavender.',

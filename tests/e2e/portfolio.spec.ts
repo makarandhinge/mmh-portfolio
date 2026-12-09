@@ -65,7 +65,7 @@ test('homepage links, keyboard skip and active sections', async ({
   await nav.getByRole('link', { name: 'Home', exact: true }).click();
   await expect(page).toHaveURL(/\/$/);
   await expect(page.locator('html')).not.toHaveClass(/skills-scrollbar-active/);
-  await nav.getByRole('link', { name: 'Resume' }).click();
+  await page.getByRole('link', { name: 'Resume', exact: true }).click();
   await expect(page).toHaveURL(/\/resume$/);
 });
 

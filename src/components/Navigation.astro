@@ -1,5 +1,6 @@
 ---
 import { navigation, site } from '../data/site';
+import ResumeShortcut from './ResumeShortcut.astro';
 const current = Astro.url.pathname.replace(/\/$/, '') || '/';
 const home = current === '/';
 ---
@@ -8,6 +9,7 @@ const home = current === '/';
   <a class="skip" href="#main">
     Skip to content
   </a>
+  <ResumeShortcut />
   <nav class="nav-pill" aria-label="Main navigation" data-navigation>
     <span
       class="nav-indicator"
@@ -41,15 +43,6 @@ const home = current === '/';
             </li>
           );
         })}
-        <li>
-          <a
-            data-resume-nav
-            aria-current={current === '/resume' ? 'page' : undefined}
-            href="/resume"
-          >
-            Resume
-          </a>
-        </li>
       </ul>
     </details>
     <ul class="nav-desktop">
@@ -72,14 +65,6 @@ const home = current === '/';
         );
       })}
     </ul>
-    <a
-      data-resume-nav
-      class="nav-resume"
-      aria-current={current === '/resume' ? 'page' : undefined}
-      href="/resume"
-    >
-      Resume
-    </a>
   </nav>
 </header>
 
